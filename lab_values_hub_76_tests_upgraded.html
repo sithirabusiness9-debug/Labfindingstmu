@@ -1,0 +1,3540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Lab Values Hub - Real Case Simulator</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --surface: rgba(255,255,255,.92);
+            --surface-solid: #ffffff;
+            --surface-soft: #f8fafc;
+            --text: #172033;
+            --text-muted: #6b7280;
+            --line: #e6eaf0;
+            --brand: #3157d5;
+            --brand-2: #6d5dfc;
+            --accent: #12b886;
+            --danger: #e5484d;
+            --warning: #f59f00;
+            --shadow-sm: 0 6px 18px rgba(18, 31, 53, .06);
+            --shadow-md: 0 14px 35px rgba(18, 31, 53, .10);
+            --shadow-lg: 0 24px 60px rgba(18, 31, 53, .16);
+            --radius-sm: 12px;
+            --radius-md: 18px;
+            --radius-lg: 24px;
+        }
+
+        [data-bs-theme="dark"] {
+            --bg: #0f141b;
+            --surface: rgba(23, 29, 39, .92);
+            --surface-solid: #171d27;
+            --surface-soft: #1d2531;
+            --text: #edf2f7;
+            --text-muted: #9aa7b7;
+            --line: #2b3545;
+            --brand: #7c9cff;
+            --brand-2: #a18cff;
+            --accent: #4dd8ac;
+            --danger: #ff7b7f;
+            --warning: #ffc857;
+            --shadow-sm: 0 6px 18px rgba(0, 0, 0, .20);
+            --shadow-md: 0 14px 35px rgba(0, 0, 0, .28);
+            --shadow-lg: 0 24px 60px rgba(0, 0, 0, .36);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(49,87,213,.10), transparent 32%),
+                radial-gradient(circle at top right, rgba(109,93,252,.08), transparent 30%),
+                var(--bg);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            transition: background .25s ease, color .25s ease;
+        }
+
+        .app-shell { min-height: 100vh; }
+
+        .main-header {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(120deg, #152a78 0%, #3157d5 45%, #6d5dfc 100%);
+            color: #fff;
+            padding: 26px 0 34px;
+            box-shadow: var(--shadow-md);
+        }
+        .main-header::before,
+        .main-header::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            background: rgba(255,255,255,.08);
+            filter: blur(2px);
+        }
+        .main-header::before { width: 280px; height: 280px; right: -80px; top: -110px; }
+        .main-header::after { width: 180px; height: 180px; left: -70px; bottom: -90px; }
+
+        .header-inner { position: relative; z-index: 1; }
+        .brand-wrap { display: flex; align-items: center; gap: 14px; }
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.16);
+            border: 1px solid rgba(255,255,255,.20);
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+            font-size: 1.4rem;
+        }
+        .brand-title { font-weight: 800; letter-spacing: -.03em; margin: 0; }
+        .brand-subtitle { margin: 3px 0 0; color: rgba(255,255,255,.78); font-size: .95rem; }
+
+        .dark-toggle {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,.22);
+            background: rgba(255,255,255,.14);
+            color: white;
+            cursor: pointer;
+            transition: .2s ease;
+            backdrop-filter: blur(10px);
+        }
+        .dark-toggle:hover { transform: translateY(-1px); background: rgba(255,255,255,.20); }
+
+        .container-app {
+            max-width: 1180px;
+            margin: -18px auto 0;
+            padding: 0 18px 42px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .nav-panel {
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: var(--shadow-md);
+            padding: 8px;
+            margin-bottom: 24px;
+        }
+        .nav-pills { gap: 8px; }
+        .nav-pills .nav-link {
+            border-radius: 13px;
+            color: var(--text-muted);
+            font-weight: 700;
+            padding: 11px 16px;
+            transition: .2s ease;
+        }
+        .nav-pills .nav-link:hover {
+            color: var(--text);
+            background: var(--surface-soft);
+        }
+        .nav-pills .nav-link.active {
+            color: white;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            box-shadow: 0 8px 18px rgba(49,87,213,.22);
+        }
+
+        .section-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 22px;
+            backdrop-filter: blur(14px);
+        }
+
+        .section-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .section-title { margin: 0; font-weight: 800; letter-spacing: -.02em; }
+        .section-kicker { color: var(--text-muted); margin: 4px 0 0; font-size: .94rem; }
+
+        .search-wrap {
+            position: relative;
+        }
+        .search-wrap i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .search-box {
+            width: 100%;
+            border: 1px solid var(--line);
+            background: var(--surface-solid);
+            color: var(--text);
+            border-radius: 16px;
+            padding: 13px 16px 13px 44px;
+            outline: none;
+            transition: .2s ease;
+        }
+        .search-box:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 4px rgba(49,87,213,.10);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+        .stats-badge {
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: .9rem;
+        }
+        .btn-soft {
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface-solid);
+            color: var(--text);
+            font-weight: 700;
+        }
+        .btn-soft:hover { background: var(--surface-soft); color: var(--text); }
+
+        #categoryTabs {
+            gap: 8px;
+            margin-bottom: 18px !important;
+            flex-wrap: wrap;
+        }
+        #categoryTabs .nav-link {
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            color: var(--text-muted);
+            padding: 8px 13px;
+        }
+        #categoryTabs .nav-link.active {
+            background: var(--text);
+            border-color: var(--text);
+            color: var(--surface-solid);
+            box-shadow: none;
+        }
+
+        .card-test {
+            margin-bottom: 12px;
+            border: 1px solid var(--line);
+            border-left: 5px solid var(--accent);
+            border-radius: 16px;
+            background: var(--surface-solid);
+            box-shadow: none;
+            overflow: hidden;
+            transition: .2s ease;
+        }
+        .card-test:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+            border-color: rgba(49,87,213,.22);
+        }
+        .card-test.risk-high { border-left-color: var(--danger); }
+        .card-test.risk-normal { border-left-color: var(--accent); }
+        .card-test .card-body { padding: 16px 18px; }
+
+        .test-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 7px; }
+        .badge-range {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            color: var(--text);
+            font-weight: 700;
+            font-size: .88rem;
+        }
+        .category-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 9px;
+            background: rgba(49,87,213,.11);
+            color: var(--brand);
+            font-size: .76rem;
+            font-weight: 800;
+            vertical-align: middle;
+        }
+        .sub-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 9px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            color: var(--text-muted);
+            font-size: .76rem;
+            font-weight: 800;
+        }
+
+        .meaning-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+            gap: 10px;
+            width: min(470px, 100%);
+        }
+        .meaning-box {
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 11px 12px;
+            background: var(--surface-soft);
+        }
+        .meaning-box strong { display: block; font-size: .8rem; margin-bottom: 4px; }
+        .meaning-box.low strong, .meaning-box.high strong { color: var(--danger); }
+        .meaning-box small { color: var(--text-muted); line-height: 1.35; }
+
+
+        .library-filters {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin: 0 0 18px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface-soft);
+        }
+        .filter-field label {
+            display: block;
+            margin: 0 0 6px 2px;
+            color: var(--text-muted);
+            font-size: .76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+        .filter-field .form-select {
+            min-height: 42px;
+            border-radius: 12px;
+            font-weight: 650;
+        }
+
+        .unit-system-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin: -4px 0 14px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            font-size: .84rem;
+            line-height: 1.45;
+        }
+
+        .unit-system-note i {
+            color: var(--brand);
+            margin-top: 3px;
+        }
+
+        .unit-system-note strong {
+            color: var(--text);
+        }
+
+        @media (max-width: 992px) and (min-width: 769px) {
+            .library-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        .normal-range-label {
+            color: var(--accent);
+            font-weight: 900;
+        }
+        .range-value {
+            color: var(--text);
+            font-weight: 800;
+        }
+        @media (max-width: 768px) {
+            .library-filters { grid-template-columns: 1fr; }
+        }
+
+
+        .library-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface-solid);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .library-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .library-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            font-size: .76rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .045em;
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        .library-table tbody td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+            font-size: .91rem;
+        }
+
+        .library-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .library-table tbody tr {
+            transition: background .18s ease;
+        }
+
+        .library-table tbody tr:hover {
+            background: rgba(49,87,213,.045);
+        }
+
+        .table-test-name {
+            font-weight: 800;
+            color: var(--text);
+            min-width: 220px;
+        }
+
+        .table-category,
+        .table-sub {
+            white-space: nowrap;
+        }
+
+        .table-number {
+            font-variant-numeric: tabular-nums;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .table-unit {
+            white-space: nowrap;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .table-normal-range {
+            min-width: 185px;
+            white-space: nowrap;
+        }
+
+        .normal-range-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: rgba(18,184,134,.10);
+            border: 1px solid rgba(18,184,134,.20);
+            color: var(--text);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .normal-range-cell i {
+            color: var(--accent);
+        }
+
+        .table-low,
+        .table-high {
+            min-width: 220px;
+            line-height: 1.35;
+            color: var(--text-muted);
+        }
+
+        .table-low strong,
+        .table-high strong {
+            color: var(--danger);
+        }
+
+        .table-limit-label {
+            display: block;
+            color: var(--text-muted);
+            font-size: .72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            margin-bottom: 2px;
+        }
+
+        .library-table-caption {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            font-size: .86rem;
+        }
+
+        @media (max-width: 768px) {
+            .library-table-caption {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 54px 20px;
+            border: 1px dashed var(--line);
+            border-radius: 18px;
+            background: var(--surface-soft);
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 2rem; margin-bottom: 10px; color: var(--brand); }
+
+        /* Real Case Simulator */
+        .report-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(14px);
+        }
+        .report-header {
+            background: linear-gradient(180deg, var(--surface-soft), var(--surface-solid));
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            margin-bottom: 18px;
+            gap: 16px;
+        }
+        .report-header h4 { font-weight: 800; letter-spacing: -.02em; margin-bottom: 5px; }
+        .report-header p { color: var(--text-muted) !important; }
+
+        .form-select, .form-control {
+            background-color: var(--surface-solid);
+            color: var(--text);
+            border-color: var(--line);
+        }
+        .form-select:focus, .form-control:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 4px rgba(49,87,213,.10);
+        }
+
+        .case-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 4px;
+            border-bottom: 1px solid var(--line);
+        }
+        .case-row:last-child { border-bottom: 0; }
+        .case-row strong { font-size: .98rem; }
+        .case-row select {
+            width: 160px;
+            border-radius: 12px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            background: var(--surface-solid);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            border: 0;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            border-radius: 14px;
+            font-weight: 800;
+            padding: 12px 18px;
+            box-shadow: 0 10px 24px rgba(49,87,213,.20);
+        }
+        .btn-primary:hover { filter: brightness(1.03); transform: translateY(-1px); }
+
+        .interpretation-box {
+            border-radius: 18px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid var(--line);
+            background: var(--surface-solid);
+        }
+        .interpretation-box h4 { font-weight: 800; }
+        .badge-abnormal { font-size: .78rem; padding: 5px 10px; border-radius: 999px; margin-left: 6px; }
+        .badge-low, .badge-high { background: rgba(229,72,77,.14); color: var(--danger); }
+        .badge-normal { background: rgba(18,184,134,.14); color: var(--accent); }
+        .case-summary-chip {
+            display:inline-block;
+            border-radius:999px;
+            padding:6px 11px;
+            margin:3px;
+            font-weight:800;
+            font-size:.85rem;
+        }
+        .case-summary-normal { background:rgba(18,184,134,.14); color:var(--accent); }
+        .case-summary-abnormal { background:rgba(229,72,77,.14); color:var(--danger); }
+
+        .interpretation-box .alert {
+            border-radius: 14px;
+            border: 1px solid var(--line);
+        }
+
+
+        .case-vignette {
+            margin: 0 0 18px;
+            padding: 16px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(49,87,213,.18);
+            background:
+                linear-gradient(135deg, rgba(49,87,213,.08), rgba(109,93,252,.06)),
+                var(--surface-solid);
+        }
+        .case-vignette .case-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(49,87,213,.12);
+            color: var(--brand);
+            font-weight: 800;
+            font-size: .78rem;
+            margin-bottom: 8px;
+        }
+        .case-vignette h5 {
+            margin: 0 0 6px;
+            font-weight: 800;
+            letter-spacing: -.01em;
+        }
+        .case-vignette p {
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+        .case-vignette .case-goal {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--line);
+            font-size: .9rem;
+            color: var(--text);
+        }
+        .case-row.is-prefilled {
+            background: linear-gradient(90deg, rgba(49,87,213,.05), transparent);
+            border-radius: 10px;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+
+
+
+
+        /* Test information question-mark popups */
+        .test-name-with-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .test-info-button {
+            width: 22px;
+            height: 22px;
+            flex: 0 0 22px;
+            display: inline-grid;
+            place-items: center;
+            border: 1px solid rgba(49,87,213,.25);
+            border-radius: 50%;
+            background: rgba(49,87,213,.08);
+            color: var(--brand);
+            font-size: .72rem;
+            font-weight: 900;
+            cursor: pointer;
+            padding: 0;
+            transition: .18s ease;
+        }
+
+        .test-info-button:hover {
+            background: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+            transform: translateY(-1px);
+        }
+
+        .test-info-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .test-info-modal.open { display: flex; }
+
+        .test-info-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(10,16,30,.62);
+            backdrop-filter: blur(5px);
+        }
+
+        .test-info-dialog {
+            position: relative;
+            z-index: 1;
+            width: min(620px, 100%);
+            max-height: min(82vh, 760px);
+            overflow-y: auto;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: var(--surface-solid);
+            box-shadow: 0 24px 80px rgba(0,0,0,.25);
+            padding: 24px;
+        }
+
+        .test-info-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .test-info-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+        }
+
+        .test-info-heading { padding-right: 40px; margin-bottom: 18px; }
+        .test-info-heading h3 { margin: 2px 0 7px; font-weight: 900; color: var(--text); }
+
+        .test-info-eyebrow {
+            display: block;
+            color: var(--brand);
+            font-size: .74rem;
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            font-weight: 900;
+        }
+
+        .test-info-meta {
+            color: var(--text-muted);
+            font-size: .86rem;
+        }
+
+        .test-info-section {
+            display: grid;
+            grid-template-columns: 36px 1fr;
+            gap: 12px;
+            padding: 14px 0;
+            border-top: 1px solid var(--line);
+        }
+
+        .test-info-section-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--surface-soft);
+            color: var(--brand);
+        }
+
+        .test-info-section strong {
+            display: block;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .test-info-section p {
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        @media (max-width: 600px) {
+            .test-info-dialog { padding: 20px 16px; border-radius: 18px; }
+        }
+
+
+        /* Beginner decision-flow guides */
+        .beginner-flow {
+            margin: 12px 0 16px;
+            border: 1px solid rgba(49,87,213,.20);
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(49,87,213,.055), rgba(109,93,252,.025));
+            overflow: hidden;
+        }
+
+        .beginner-flow summary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            cursor: pointer;
+            font-weight: 900;
+            color: var(--text);
+            list-style: none;
+            user-select: none;
+        }
+
+        .beginner-flow summary::-webkit-details-marker { display: none; }
+
+        .beginner-flow summary::after {
+            content: "▾";
+            margin-left: auto;
+            color: var(--brand);
+            transition: transform .18s ease;
+        }
+
+        .beginner-flow:not([open]) summary::after { transform: rotate(-90deg); }
+
+        .beginner-flow-summary-icon {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(49,87,213,.10);
+            color: var(--brand);
+        }
+
+        .beginner-flow-body {
+            padding: 0 16px 16px;
+        }
+
+        .beginner-flow-intro {
+            margin: 0 0 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .flow-memory-line {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--surface-solid);
+            border: 1px solid var(--line);
+            font-size: .88rem;
+        }
+
+        .flow-memory-chip {
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(49,87,213,.08);
+            color: var(--brand);
+            font-weight: 900;
+        }
+
+        .flow-memory-arrow {
+            color: var(--text-muted);
+            font-weight: 900;
+        }
+
+        .flow-steps {
+            display: grid;
+            gap: 9px;
+        }
+
+        .flow-step {
+            display: grid;
+            grid-template-columns: 34px minmax(0,1fr);
+            gap: 11px;
+            align-items: start;
+            padding: 11px 12px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: var(--surface-solid);
+        }
+
+        .flow-step-number {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            color: white;
+            font-weight: 900;
+            font-size: .84rem;
+        }
+
+        .flow-step-question {
+            color: var(--text);
+            font-weight: 900;
+            margin-bottom: 3px;
+        }
+
+        .flow-step-answer {
+            color: var(--text-muted);
+            line-height: 1.5;
+            font-size: .91rem;
+        }
+
+        .flow-step-answer strong { color: var(--text); }
+
+        .flow-note {
+            margin-top: 11px;
+            padding: 10px 12px;
+            border-left: 4px solid var(--brand);
+            border-radius: 9px;
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            font-size: .88rem;
+            line-height: 1.5;
+        }
+
+        .flow-note strong { color: var(--text); }
+
+        @media (max-width: 600px) {
+            .beginner-flow summary { padding: 12px; }
+            .beginner-flow-body { padding: 0 12px 12px; }
+        }
+
+        /* Pattern Tutor — Study Library */
+        .pattern-study-tip {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 15px 17px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(49,87,213,.18);
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(49,87,213,.07), rgba(109,93,252,.04));
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .pattern-study-tip i {
+            color: var(--brand);
+            margin-top: 3px;
+        }
+
+        .pattern-study-tip strong { color: var(--text); }
+
+        .pattern-filter-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .pattern-filter {
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-weight: 800;
+            font-size: .86rem;
+            cursor: pointer;
+            transition: .18s ease;
+        }
+
+        .pattern-filter:hover {
+            color: var(--text);
+            border-color: rgba(49,87,213,.35);
+        }
+
+        .pattern-filter.active {
+            color: white;
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        }
+
+        .pattern-category-section {
+            margin-bottom: 24px;
+        }
+
+        .pattern-category-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .pattern-category-heading h4 {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 900;
+            letter-spacing: -.01em;
+        }
+
+        .pattern-category-heading span {
+            color: var(--text-muted);
+            font-size: .82rem;
+            font-weight: 800;
+        }
+
+        .pattern-study-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .pattern-study-card {
+            display: grid;
+            grid-template-columns: minmax(220px, .9fr) minmax(190px, .8fr) minmax(260px, 1.3fr);
+            gap: 16px;
+            align-items: center;
+            padding: 15px 16px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: var(--surface-solid);
+            transition: .18s ease;
+        }
+
+        .pattern-study-card:hover {
+            border-color: rgba(49,87,213,.26);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pattern-findings {
+            font-weight: 900;
+            color: var(--text);
+            font-size: .96rem;
+        }
+
+        .pattern-name {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            border-radius: 999px;
+            padding: 6px 10px;
+            background: rgba(49,87,213,.09);
+            color: var(--brand);
+            font-weight: 900;
+            font-size: .84rem;
+        }
+
+        .pattern-explainer {
+            color: var(--text-muted);
+            line-height: 1.45;
+            font-size: .91rem;
+        }
+
+        .pattern-explainer strong {
+            color: var(--text);
+        }
+
+        .pattern-column-labels {
+            display: grid;
+            grid-template-columns: minmax(220px, .9fr) minmax(190px, .8fr) minmax(260px, 1.3fr);
+            gap: 16px;
+            padding: 0 16px 7px;
+            color: var(--text-muted);
+            font-size: .72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        @media (max-width: 820px) {
+            .pattern-column-labels { display: none; }
+
+            .pattern-study-card {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .pattern-study-card > div::before {
+                display: block;
+                margin-bottom: 3px;
+                color: var(--text-muted);
+                font-size: .68rem;
+                font-weight: 900;
+                text-transform: uppercase;
+                letter-spacing: .05em;
+            }
+
+            .pattern-study-card .pattern-findings::before { content: "Findings"; }
+            .pattern-study-card .pattern-name-wrap::before { content: "Pattern"; }
+            .pattern-study-card .pattern-explainer::before { content: "What it suggests"; }
+        }
+
+        /* Numeric Real Clinical Case Simulator */
+        .real-case-shell { overflow: hidden; }
+
+        .case-top-controls {
+            min-width: 290px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 8px;
+        }
+
+        .case-progress-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 0 0 16px;
+        }
+
+        .real-case-stem {
+            padding: 18px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(49,87,213,.18);
+            border-radius: 16px;
+            background:
+                linear-gradient(135deg, rgba(49,87,213,.08), rgba(109,93,252,.05)),
+                var(--surface-solid);
+        }
+
+        .real-case-stem .stem-title {
+            font-weight: 900;
+            font-size: 1.05rem;
+            margin-bottom: 7px;
+            color: var(--text);
+        }
+
+        .real-case-stem .stem-text {
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .real-case-stem .source-note {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--line);
+            color: var(--text-muted);
+            font-size: .82rem;
+        }
+
+        .real-lab-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface-solid);
+        }
+
+        .real-lab-table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .real-lab-table th {
+            background: var(--surface-soft);
+            color: var(--text-muted);
+            font-size: .76rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .045em;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        .real-lab-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+        }
+
+        .real-lab-table tr:last-child td { border-bottom: 0; }
+
+        .real-lab-table .lab-name {
+            font-weight: 800;
+            min-width: 180px;
+        }
+
+        .real-lab-table .lab-result {
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .real-lab-table .lab-unit {
+            color: var(--text-muted);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .real-lab-table .lab-range {
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .lab-flag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 72px;
+            border-radius: 999px;
+            padding: 5px 9px;
+            font-size: .76rem;
+            font-weight: 900;
+        }
+
+        .lab-flag.normal {
+            background: rgba(18,184,134,.12);
+            color: var(--accent);
+        }
+
+        .lab-flag.high,
+        .lab-flag.low {
+            background: rgba(229,72,77,.13);
+            color: var(--danger);
+        }
+
+        .real-lab-table tr.row-high,
+        .real-lab-table tr.row-low {
+            background: rgba(229,72,77,.025);
+        }
+
+        .interpret-question {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 22px;
+            margin-top: 4px;
+        }
+
+        .interpret-question h5 {
+            font-weight: 900;
+            letter-spacing: -.01em;
+        }
+
+        .question-step {
+            display: inline-block;
+            margin-bottom: 5px;
+            color: var(--brand);
+            font-size: .77rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .interpret-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .interpret-option {
+            position: relative;
+            display: block;
+            cursor: pointer;
+        }
+
+        .interpret-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .interpret-option-card {
+            height: 100%;
+            min-height: 72px;
+            padding: 14px 15px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface-solid);
+            transition: .18s ease;
+            display: flex;
+            gap: 11px;
+            align-items: flex-start;
+        }
+
+        .interpret-option:hover .interpret-option-card {
+            border-color: rgba(49,87,213,.42);
+            transform: translateY(-1px);
+        }
+
+        .interpret-option input:checked + .interpret-option-card {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(49,87,213,.10);
+            background: rgba(49,87,213,.045);
+        }
+
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            flex: 0 0 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            color: var(--text);
+            font-weight: 900;
+            font-size: .83rem;
+        }
+
+        .option-text {
+            color: var(--text);
+            font-weight: 750;
+            line-height: 1.4;
+        }
+
+        .case-action-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .case-feedback {
+            margin-top: 18px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            padding: 18px;
+            background: var(--surface-solid);
+        }
+
+        .case-feedback.correct { border-left: 6px solid var(--accent); }
+        .case-feedback.incorrect { border-left: 6px solid var(--danger); }
+
+        .case-feedback h5 {
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .reasoning-list {
+            margin: 12px 0 0;
+            padding-left: 20px;
+            color: var(--text-muted);
+        }
+
+        .reasoning-list li { margin-bottom: 6px; }
+
+        @media (max-width: 768px) {
+            .case-top-controls {
+                min-width: 0;
+                width: 100%;
+                grid-template-columns: 1fr;
+            }
+            .interpret-options { grid-template-columns: 1fr; }
+        }
+
+
+        footer {
+            color: var(--text-muted) !important;
+            border-top-color: var(--line) !important;
+            margin-top: 48px !important;
+        }
+
+        [data-bs-theme="dark"] .bg-light {
+            background-color: var(--surface-soft) !important;
+            color: var(--text) !important;
+        }
+        [data-bs-theme="dark"] .text-muted { color: var(--text-muted) !important; }
+
+        @media (max-width: 992px) {
+            .meaning-grid { width: 100%; margin-top: 14px; }
+        }
+        @media (max-width: 768px) {
+            .container-app { margin-top: -12px; padding-left: 12px; padding-right: 12px; }
+            .nav-panel { overflow-x: auto; }
+            #mainTabs { flex-wrap: nowrap; min-width: max-content; }
+            .section-card, .report-card, .quiz-card { padding: 16px; border-radius: 18px; }
+            .section-head { flex-direction: column; }
+            .toolbar { justify-content: flex-start; width: 100%; }
+            .report-header { flex-direction: column; align-items: stretch !important; }
+            .report-header select { width: 100% !important; }
+            .case-row { align-items: stretch; flex-direction: column; }
+            .case-row select { width: 100%; }
+            .meaning-grid { grid-template-columns: 1fr; }
+            .brand-title { font-size: 1.5rem; }
+        }
+        @media (max-width: 520px) {
+            .main-header { padding: 20px 0 30px; }
+            .brand-icon { width: 46px; height: 46px; border-radius: 14px; }
+            .brand-subtitle { font-size: .86rem; }
+            .nav-pills .nav-link { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+
+<!-- HEADER -->
+<div class="main-header">
+    <div class="container header-inner d-flex justify-content-between align-items-center">
+        <div class="brand-wrap">
+            <div class="brand-icon"><i class="fas fa-microscope"></i></div>
+            <div>
+                <h1 class="brand-title">Lab Values Hub</h1>
+                <p class="brand-subtitle">Study Guide • 76 Tests • Pattern Tutor • Real Case Simulator</p>
+            </div>
+        </div>
+        <button class="dark-toggle" onclick="toggleDark()" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+    </div>
+</div>
+
+<!-- MAIN CONTAINER -->
+<div class="container-app">
+
+    <!-- NAVIGATION TABS -->
+    <div class="nav-panel"><ul class="nav nav-pills justify-content-center mb-0" id="mainTabs">
+        <li class="nav-item"><a class="nav-link active" data-tab="library" href="#"><i class="fas fa-book"></i> Library</a></li>
+        <li class="nav-item"><a class="nav-link" data-tab="patterns" href="#"><i class="fas fa-diagram-project"></i> Pattern Tutor</a></li>
+        <li class="nav-item"><a class="nav-link" data-tab="analyzer" href="#"><i class="fas fa-file-medical-alt"></i> Real Case Simulator</a></li>
+</ul></div>
+
+    <!-- ======================== TAB 1: LIBRARY ======================== -->
+    <div id="tab-library">
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h3 class="section-title"><i class="fas fa-book-medical me-2"></i>Lab Reference Library</h3>
+                    <p class="section-kicker">Search by test, category, subcategory, or unit. Use Pattern Tutor for interpretation.</p>
+                </div>
+                <div class="toolbar">
+                    <span class="stats-badge" id="resultCounter">Showing 0 / 0</span>
+                    <button class="btn btn-soft btn-sm" onclick="resetFilters()"><i class="fas fa-rotate-left me-1"></i> Reset</button>
+                </div>
+            </div>
+            <div class="search-wrap mb-3">
+                <i class="fas fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" class="search-box" placeholder="Search test, category, subcategory, or unit...">
+            </div>
+
+            <div class="library-filters">
+                <div class="filter-field">
+                    <label for="libraryCategoryFilter"><i class="fas fa-layer-group me-1"></i>Category</label>
+                    <select id="libraryCategoryFilter" class="form-select">
+                        <option value="all">All categories</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="librarySubFilter"><i class="fas fa-sitemap me-1"></i>Subcategory</label>
+                    <select id="librarySubFilter" class="form-select">
+                        <option value="all">All subcategories</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="libraryUnitSystem"><i class="fas fa-arrows-left-right me-1"></i>Unit System</label>
+                    <select id="libraryUnitSystem" class="form-select">
+                        <option value="international">International</option>
+                        <option value="srilanka">Sri Lankan / Conventional</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="libraryUnitFilter"><i class="fas fa-ruler-combined me-1"></i>Unit</label>
+                    <select id="libraryUnitFilter" class="form-select">
+                        <option value="all">All units</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="unitSystemNote" class="unit-system-note">
+                <i class="fas fa-circle-info"></i>
+                <span><strong>International units:</strong> original study values. Switch to Sri Lankan / Conventional to convert the same reference ranges into common local report units. Reference ranges themselves are not replaced.</span>
+            </div>
+
+            <div class="library-table-caption">
+                <span><i class="fas fa-table me-1"></i>Reference table — focused on test names, values, units, and normal ranges.</span>
+                <span class="small">Scroll horizontally on smaller screens.</span>
+            </div>
+            <div id="libraryList"></div>
+        </div>
+    </div>
+
+
+    <!-- ======================== TAB 2: PATTERN TUTOR ======================== -->
+    <div id="tab-patterns" style="display:none;">
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h3 class="section-title"><i class="fas fa-diagram-project me-2"></i>Beginner Pattern Recognition</h3>
+                    <p class="section-kicker">Start from an abnormal result, classify the pattern step-by-step, then learn what it may suggest.</p>
+                </div>
+                <span class="stats-badge" id="patternCountBadge">0 patterns</span>
+            </div>
+
+            <div class="pattern-study-tip">
+                <i class="fas fa-lightbulb"></i>
+                <div>
+                    <strong>How to study:</strong>
+                    Choose a category, open its <strong>Beginner flow</strong>, and follow the tests in order.
+                    First classify the abnormality, then differentiate the pattern, and only then think about causes.
+                </div>
+            </div>
+
+            <div class="pattern-filter-row">
+                <button class="pattern-filter active" data-pattern-cat="all">All</button>
+                <button class="pattern-filter" data-pattern-cat="anemia">🩸 Anemia / RBC</button>
+                <button class="pattern-filter" data-pattern-cat="iron">🧲 Iron Studies</button>
+                <button class="pattern-filter" data-pattern-cat="wbc">🦠 WBC / Infection</button>
+                <button class="pattern-filter" data-pattern-cat="liver">🧬 Liver</button>
+                <button class="pattern-filter" data-pattern-cat="renal">🧫 Renal</button>
+                <button class="pattern-filter" data-pattern-cat="coag">🩸 Coagulation</button>
+                <button class="pattern-filter" data-pattern-cat="metabolic">🍬 Glucose / Lipids</button>
+                <button class="pattern-filter" data-pattern-cat="electrolytes">⚡ Electrolytes / Minerals</button>
+                <button class="pattern-filter" data-pattern-cat="inflammation">🔥 Inflammation</button>
+                <button class="pattern-filter" data-pattern-cat="cardiac">❤️ Cardiac</button>
+                <button class="pattern-filter" data-pattern-cat="immunology">🛡️ Immunology</button>
+                <button class="pattern-filter" data-pattern-cat="microbiology">🧫 Microbiology</button>
+                <button class="pattern-filter" data-pattern-cat="hepatitis">🧬 Hepatitis Serology</button>
+            </div>
+
+            <div id="patternStudyContainer"></div>
+        </div>
+    </div>
+
+    <!-- ======================== TAB 2: REAL CASE SIMULATOR ======================== -->
+    <div id="tab-analyzer" style="display:none;">
+        <div class="report-card real-case-shell">
+            <div class="report-header d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="case-label mb-2"><i class="fas fa-file-waveform"></i> Real Lab Interpretation</div>
+                    <h4><i class="fas fa-clipboard-check me-2"></i>Clinical Case Simulator</h4>
+                    <p class="mb-0">
+                        Read the numerical results and reference ranges exactly like a real laboratory report,
+                        then choose the <strong>best interpretation</strong>.
+                    </p>
+                </div>
+                <div class="case-top-controls">
+                    <select id="realCaseSelect" class="form-select" onchange="selectRealCaseFromDropdown()"></select>
+                    <button class="btn btn-soft" onclick="loadRandomRealCase()">
+                        <i class="fas fa-shuffle me-1"></i> Random case
+                    </button>
+                </div>
+            </div>
+
+            <div class="case-progress-row">
+                <span class="stats-badge" id="realCaseCounter">Case 1 / 1</span>
+                <span class="stats-badge" id="realCaseCategory">CBC</span>
+                <span class="stats-badge" id="realCaseDifficulty">Core</span>
+            </div>
+
+            <div id="realCaseStem" class="real-case-stem"></div>
+
+            <div class="real-lab-table-wrap">
+                <table class="real-lab-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Result</th>
+                            <th>Unit</th>
+                            <th>Reference / Normal Range</th>
+                            <th>Flag</th>
+                        </tr>
+                    </thead>
+                    <tbody id="realCaseLabBody"></tbody>
+                </table>
+            </div>
+
+            <div class="interpret-question">
+                <div>
+                    <span class="question-step">Your interpretation</span>
+                    <h5 class="mb-1">What is the best interpretation of these laboratory findings?</h5>
+                    <p class="text-muted mb-0">Choose one answer, then submit to reveal the reasoning.</p>
+                </div>
+            </div>
+
+            <div id="realCaseOptions" class="interpret-options"></div>
+
+            <div class="case-action-row">
+                <button class="btn btn-primary" onclick="submitRealCaseAnswer()">
+                    <i class="fas fa-check me-2"></i>Submit interpretation
+                </button>
+                <button class="btn btn-soft" onclick="loadNextRealCase()">
+                    Next case <i class="fas fa-arrow-right ms-1"></i>
+                </button>
+            </div>
+
+            <div id="realCaseFeedback" style="display:none;"></div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center mt-5 p-3 text-muted border-top">
+    <small>Built from your Lecture Slides • For educational purposes only. Always confirm with local lab references.</small>
+</footer>
+</div>
+
+<div id="testInfoModal" class="test-info-modal" aria-hidden="true">
+    <div class="test-info-backdrop" onclick="closeTestInfo()"></div>
+    <div class="test-info-dialog" role="dialog" aria-modal="true" aria-labelledby="testInfoTitle">
+        <button class="test-info-close" type="button" onclick="closeTestInfo()" aria-label="Close">
+            <i class="fas fa-xmark"></i>
+        </button>
+
+        <div class="test-info-heading">
+            <div class="test-info-icon"><i class="fas fa-flask-vial"></i></div>
+            <span class="test-info-eyebrow">About this test</span>
+            <h3 id="testInfoTitle"></h3>
+            <div class="test-info-meta" id="testInfoMeta"></div>
+        </div>
+
+        <div class="test-info-section">
+            <div class="test-info-section-icon"><i class="fas fa-magnifying-glass"></i></div>
+            <div>
+                <strong>What it measures</strong>
+                <p id="testInfoMeasures"></p>
+            </div>
+        </div>
+
+        <div class="test-info-section">
+            <div class="test-info-section-icon"><i class="fas fa-vial-circle-check"></i></div>
+            <div>
+                <strong>How it's tested</strong>
+                <p id="testInfoHow"></p>
+            </div>
+        </div>
+
+        <div class="test-info-section">
+            <div class="test-info-section-icon"><i class="fas fa-stethoscope"></i></div>
+            <div>
+                <strong>Why it's used</strong>
+                <p id="testInfoUse"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 1. THE MASTER DATABASE (40+ Tests from YOUR slides)
+    // ============================================================
+    const labData = [
+        // --- HEMATOLOGY - RBC (File 11) ---
+        { id: 1, category: "Hematology", sub: "RBC", name: "Hemoglobin (Hb) - Male", unit: "g/L", min: 120, max: 160, low: "Anemia (bleeding, IDA)", high: "Polycythemia" },
+        { id: 2, category: "Hematology", sub: "RBC", name: "Hemoglobin (Hb) - Female", unit: "g/L", min: 110, max: 150, low: "Anemia (menstrual loss)", high: "Polycythemia" },
+        { id: 3, category: "Hematology", sub: "RBC", name: "RBC Count - Male", unit: "x10¹²/L", min: 4.0, max: 5.5, low: "Anemia", high: "Erythrocytosis" },
+        { id: 4, category: "Hematology", sub: "RBC", name: "RBC Count - Female", unit: "x10¹²/L", min: 3.5, max: 5.0, low: "Anemia", high: "Erythrocytosis" },
+        { id: 5, category: "Hematology", sub: "RBC", name: "Hematocrit (HCT) - Male", unit: "%", min: 40, max: 54, low: "Anemia / Overhydration", high: "Dehydration / Polycythemia" },
+        { id: 6, category: "Hematology", sub: "RBC", name: "Hematocrit (HCT) - Female", unit: "%", min: 37, max: 47, low: "Anemia", high: "Dehydration" },
+        { id: 7, category: "Hematology", sub: "RBC", name: "MCV (Mean Cell Volume)", unit: "fL", min: 80, max: 100, low: "<80 = Iron Deficiency / Thalassemia", high: ">100 = B12 / Folate def." },
+        { id: 8, category: "Hematology", sub: "RBC", name: "MCH (Mean Cell Hb)", unit: "pg", min: 27, max: 32, low: "Hypochromic (Iron def.)", high: "Macrocytic anemia" },
+        { id: 9, category: "Hematology", sub: "RBC", name: "MCHC (Mean Cell Hb Conc.)", unit: "g/dL", min: 30, max: 36, low: "Hypochromia", high: "Spherocytosis" },
+        { id: 10, category: "Hematology", sub: "RBC", name: "RDW-CV (Red Cell Dist Width)", unit: "%", min: 11.5, max: 14.5, low: "Normal", high: "Anisocytosis (mixed cell sizes)" },
+        { id: 11, category: "Hematology", sub: "RBC", name: "Reticulocyte Count", unit: "%", min: 0.5, max: 1.5, low: "Aplastic Anemia (BM failure)", high: "Hemolytic Anemia / Bleeding" },
+
+        // --- HEMATOLOGY - WBC (File 13) ---
+        { id: 12, category: "Hematology", sub: "WBC", name: "Total WBC Count", unit: "x10⁹/L", min: 4.0, max: 10.0, low: "Leukopenia (Viral, Drugs, AA)", high: "Leukocytosis (Bacterial, Leukemia)" },
+        { id: 13, category: "Hematology", sub: "WBC", name: "Neutrophils (Segmented)", unit: "%", min: 50, max: 60, low: "Viral infection, AA", high: "Acute bacterial infection" },
+        { id: 14, category: "Hematology", sub: "WBC", name: "Neutrophils (Absolute)", unit: "x10⁹/L", min: 2.0, max: 7.0, low: "Neutropenia (risk of infection)", high: "Bacterial infection" },
+        { id: 15, category: "Hematology", sub: "WBC", name: "Lymphocytes (Absolute)", unit: "x10⁹/L", min: 1.0, max: 4.0, low: "Immunodeficiency", high: "Viral infection, CLL" },
+        { id: 16, category: "Hematology", sub: "WBC", name: "Monocytes (Absolute)", unit: "x10⁹/L", min: 0.1, max: 0.8, low: "Normal", high: "Chronic infection, TB, AML" },
+        { id: 17, category: "Hematology", sub: "WBC", name: "Eosinophils (Absolute)", unit: "x10⁹/L", min: 0.02, max: 0.5, low: "Normal", high: "Parasites, Allergies" },
+        { id: 18, category: "Hematology", sub: "WBC", name: "Basophils (Absolute)", unit: "x10⁹/L", min: 0, max: 0.1, low: "Normal", high: "CML, Allergic reaction" },
+
+        // --- HEMATOLOGY - PLATELETS/COAG (File 11, 14) ---
+        { id: 19, category: "Hematology", sub: "Coag", name: "Platelets (PLT)", unit: "x10⁹/L", min: 100, max: 300, low: "<50 = Bleeding risk (ITP, Leukemia)", high: ">400 = Infection, Iron def., CML" },
+        { id: 20, category: "Hematology", sub: "Coag", name: "MPV (Mean Platelet Vol)", unit: "fL", min: 7.0, max: 11.0, low: "Normal", high: "Platelet destruction" },
+        { id: 21, category: "Hematology", sub: "Coag", name: "PCT (Thrombocrit)", unit: "%", min: 0.1, max: 0.3, low: "Low platelets", high: "High platelets" },
+        { id: 22, category: "Hematology", sub: "Coag", name: "PT (Prothrombin Time)", unit: "seconds", min: 11, max: 13, low: "N/A", high: ">3s = Liver disease, Warfarin" },
+        { id: 23, category: "Hematology", sub: "Coag", name: "APTT (Activated PTT)", unit: "seconds", min: 32, max: 43, low: "N/A", high: ">10s = Hemophilia, Heparin" },
+        { id: 24, category: "Hematology", sub: "Coag", name: "D-dimer", unit: "mg/L", min: 0, max: 0.5, low: "Normal", high: "DVT, PE, DIC" },
+
+        // --- CHEMISTRY - DIABETES (File 7) ---
+        { id: 25, category: "Chemistry", sub: "Diabetes", name: "Fasting Blood Glucose (FBG)", unit: "mmol/L", min: 3.6, max: 6.9, low: "Hypoglycemia (<3.3)", high: "≥7.0 = Diabetes" },
+        { id: 26, category: "Chemistry", sub: "Diabetes", name: "HbA1c (Glycated Hb)", unit: "%", min: 4.0, max: 7.0, low: "Rare (Hemolysis)", high: ">8% = Poor control" },
+        { id: 27, category: "Chemistry", sub: "Diabetes", name: "2-hour OGTT", unit: "mmol/L", min: 0, max: 7.8, low: "Normal", high: "≥11.1 = Diabetes" },
+
+        // --- CHEMISTRY - LIPIDS (File 8) ---
+        { id: 28, category: "Chemistry", sub: "Lipids", name: "Total Cholesterol", unit: "mg/dL", min: 0, max: 200, low: "Malnutrition", high: ">240 = Dyslipidemia" },
+        { id: 29, category: "Chemistry", sub: "Lipids", name: "LDL (Bad Cholesterol)", unit: "mg/dL", min: 0, max: 130, low: "Very rare", high: "High = Atherosclerosis" },
+        { id: 30, category: "Chemistry", sub: "Lipids", name: "HDL (Good Cholesterol) - Male", unit: "mg/dL", min: 40, max: 100, low: "<40 = High CHD risk", high: ">60 = Protective" },
+        { id: 31, category: "Chemistry", sub: "Lipids", name: "HDL (Good) - Female", unit: "mg/dL", min: 50, max: 100, low: "<50 = High CHD risk", high: ">60 = Protective" },
+        { id: 32, category: "Chemistry", sub: "Lipids", name: "Triglycerides", unit: "mg/dL", min: 0, max: 150, low: "Normal", high: ">150 = Metabolic syndrome" },
+
+        // --- CHEMISTRY - LIVER (File 12) ---
+        { id: 33, category: "Chemistry", sub: "Liver", name: "ALT (SGPT)", unit: "U/L", min: 0, max: 41, low: "Normal", high: "Hepatitis, Liver damage" },
+        { id: 34, category: "Chemistry", sub: "Liver", name: "AST (SGOT) - Male", unit: "U/L", min: 8, max: 40, low: "Normal", high: "Liver damage (also muscle/heart)" },
+        { id: 35, category: "Chemistry", sub: "Liver", name: "AST (SGOT) - Female", unit: "U/L", min: 6, max: 34, low: "Normal", high: "Liver damage" },
+        { id: 36, category: "Chemistry", sub: "Liver", name: "ALP (Alkaline Phosphatase)", unit: "U/L", min: 44, max: 147, low: "Malnutrition", high: "Bile duct obstruction, Bone disease" },
+        { id: 37, category: "Chemistry", sub: "Liver", name: "GGT (Gamma-GT)", unit: "U/L", min: 10, max: 71, low: "Normal", high: "Alcohol abuse, Cholestasis" },
+        { id: 38, category: "Chemistry", sub: "Liver", name: "Total Bilirubin", unit: "mg/dL", min: 0, max: 1.2, low: "Normal", high: "Jaundice (Hemolysis, Liver block)" },
+        { id: 39, category: "Chemistry", sub: "Liver", name: "Albumin (Serum)", unit: "g/dL", min: 3.4, max: 5.4, low: "Cirrhosis, Nephrotic syndrome", high: "Dehydration" },
+        { id: 40, category: "Chemistry", sub: "Liver", name: "Total Protein", unit: "g/dL", min: 6.0, max: 8.0, low: "Malnutrition, Liver failure", high: "Dehydration, Myeloma" },
+
+        // --- CHEMISTRY - RENAL (File 10) ---
+        { id: 41, category: "Chemistry", sub: "Renal", name: "Creatinine - Male", unit: "mg/dL", min: 0.7, max: 1.3, low: "Low muscle mass", high: "Kidney dysfunction" },
+        { id: 42, category: "Chemistry", sub: "Renal", name: "Creatinine - Female", unit: "mg/dL", min: 0.5, max: 1.1, low: "Low muscle mass", high: "Kidney dysfunction" },
+        { id: 43, category: "Chemistry", sub: "Renal", name: "eGFR (Estimated GFR)", unit: "mL/min", min: 90, max: 120, low: "<60 = CKD; <15 = Failure", high: "Normal" },
+        { id: 44, category: "Chemistry", sub: "Renal", name: "BUN (Blood Urea Nitrogen)", unit: "mg/dL", min: 7, max: 20, low: "Liver failure, Malnutrition", high: "Renal disease, Dehydration" },
+
+        // --- IMMUNOLOGY (File 3, 4) ---
+        { id: 45, category: "Immunology", sub: "HIV", name: "CD4+ T-cell Count", unit: "cells/µL", min: 400, max: 1600, low: "<200 = AIDS", high: "Normal" },
+        { id: 46, category: "Immunology", sub: "Tumor", name: "PSA (Prostate Specific Ag)", unit: "µg/L", min: 0, max: 4.0, low: "Normal", high: ">4.0 = Prostate cancer, BPH" },
+        { id: 47, category: "Immunology", sub: "Tumor", name: "AFP (Alpha-Fetoprotein)", unit: "µg/L", min: 0, max: 10, low: "Normal", high: "Hepatocellular carcinoma" },
+        { id: 48, category: "Immunology", sub: "Tumor", name: "CA-125", unit: "U/mL", min: 0, max: 35, low: "Normal", high: "Ovarian cancer, Endometriosis" },
+
+        // --- CHEMISTRY - CARDIAC (File 7 - Myocardial Infarction) ---
+        { id: 49, category: "Chemistry", sub: "Cardiac", name: "Troponin I (High-sensitivity)", unit: "ng/mL", min: 0, max: 0.04, low: "Normal", high: "Myocardial Injury / Acute Coronary Syndrome (AMI)" },
+        { id: 50, category: "Chemistry", sub: "Cardiac", name: "CK-MB (Creatine Kinase MB)", unit: "U/L", min: 0, max: 5, low: "Normal", high: "Cardiac muscle damage (AMI, myocarditis)" },
+        { id: 51, category: "Chemistry", sub: "Cardiac", name: "Myoglobin", unit: "ng/mL", min: 0, max: 85, low: "Normal", high: "Early muscle/cardiac injury (not specific)" },
+
+        // --- HEMATOLOGY - COAGULATION (Files 12 & 14) ---
+        { id: 52, category: "Hematology", sub: "Coagulation", name: "INR (International Normalized Ratio)", unit: "ratio", min: 0.9, max: 1.1, low: "Short/low INR is usually not a major isolated finding", high: "Prolonged anticoagulation effect, vitamin K deficiency, liver dysfunction; therapeutic warfarin ranges are higher" },
+        { id: 53, category: "Hematology", sub: "Coagulation", name: "Fibrinogen", unit: "g/L", min: 2.0, max: 4.0, low: "Low in consumption/DIC, severe liver disease, fibrinolysis", high: "Acute-phase response, inflammation, pregnancy" },
+        { id: 54, category: "Hematology", sub: "Coagulation", name: "TT (Thrombin Time)", unit: "sec", min: 15.8, max: 24.9, low: "Usually not clinically important in isolation", high: "Heparin effect, low/abnormal fibrinogen, fibrin degradation products" },
+
+        // --- CHEMISTRY - IRON STUDIES (File 11) ---
+        { id: 55, category: "Chemistry", sub: "Iron Studies", name: "Ferritin", unit: "µg/L", min: 15, max: 300, low: "Low iron stores / iron deficiency; <14 µg/L strongly supports depleted stores in the course material", high: "Inflammation, liver disease, iron overload or other causes" },
+        { id: 56, category: "Chemistry", sub: "Iron Studies", name: "Serum Iron (SI)", unit: "µmol/L", min: 10, max: 30, low: "Iron deficiency or anemia of chronic disease", high: "Iron overload, supplementation, hemolysis or liver injury" },
+        { id: 57, category: "Chemistry", sub: "Iron Studies", name: "TIBC (Total Iron Binding Capacity)", unit: "µmol/L", min: 45, max: 72, low: "Inflammation/chronic disease, malnutrition or liver disease", high: "Iron deficiency" },
+        { id: 58, category: "Chemistry", sub: "Iron Studies", name: "Transferrin Saturation (TS)", unit: "%", min: 15, max: 50, low: "Low available iron; <15% strongly supports iron-deficiency direction in the course material", high: "Iron overload / hemochromatosis direction" },
+
+        // --- CHEMISTRY - RENAL / LIVER ---
+        { id: 59, category: "Chemistry", sub: "Renal", name: "Cystatin C", unit: "mg/L", min: 0.5, max: 1.0, low: "Usually less clinically significant; interpret with eGFR", high: "Reduced glomerular filtration / renal dysfunction" },
+        { id: 60, category: "Chemistry", sub: "Liver", name: "Ammonia", unit: "µmol/L", min: 15, max: 45, low: "Usually not clinically important in isolation", high: "Can occur in hepatic encephalopathy / severe liver dysfunction; interpret clinically" },
+
+        // --- CHEMISTRY - ADVANCED LIPID / CARDIOVASCULAR RISK (Files 8 & 9) ---
+        { id: 61, category: "Chemistry", sub: "Cardiac Risk", name: "Apolipoprotein A-I (Apo A-I)", unit: "g/L", min: 1.2, max: 2.0, low: "Lower protective HDL-related apolipoprotein; increased cardiovascular risk direction", high: "Usually favourable in cardiovascular-risk interpretation" },
+        { id: 62, category: "Chemistry", sub: "Cardiac Risk", name: "Apolipoprotein B (Apo B)", unit: "g/L", min: 0, max: 0.9, low: "Lower atherogenic particle burden", high: "Higher number of atherogenic LDL/VLDL/IDL particles; increased CVD risk" },
+        { id: 63, category: "Chemistry", sub: "Cardiac Risk", name: "Lp(a) [Lipoprotein(a)]", unit: "mg/dL", min: 0, max: 30, low: "Lower inherited Lp(a)-associated cardiovascular risk", high: "Genetically determined atherogenic cardiovascular-risk marker" },
+        { id: 64, category: "Chemistry", sub: "Tissue Injury", name: "LDH (Lactate Dehydrogenase)", unit: "U/L", min: 122, max: 222, low: "Usually not clinically important in isolation", high: "Hemolysis, liver disease, tissue injury and many other causes" },
+
+        // --- IMMUNOLOGY - TUMOR MARKERS (File 4) ---
+        { id: 65, category: "Immunology", sub: "Tumor", name: "CEA (Carcinoembryonic Antigen)", unit: "ng/mL", min: 0, max: 3.0, low: "Normal/low", high: "Can rise in colorectal and other cancers and in benign conditions; smokers may have values up to about 5 ng/mL" },
+        { id: 66, category: "Immunology", sub: "Tumor", name: "CA 19-9", unit: "U/mL", min: 0, max: 37, low: "Normal/low", high: "May rise in pancreatic/biliary malignancy and benign cholestatic or pancreatic disease" },
+
+        // --- CHEMISTRY - ENDOCRINE / DIABETES (File 7) ---
+        { id: 67, category: "Chemistry", sub: "Endocrine", name: "Insulin - Fasting", unit: "pmol/L", min: 18, max: 173, low: "Low/absent endogenous insulin can support type 1 diabetes in the correct context", high: "Hyperinsulinemia / insulin resistance or exogenous insulin depending on context" },
+        { id: 68, category: "Chemistry", sub: "Endocrine", name: "C-Peptide - Fasting", unit: "nmol/L", min: 0.37, max: 1.46, low: "Low endogenous insulin production; supports type 1 diabetes / beta-cell failure direction", high: "Preserved or increased endogenous insulin secretion; insulin resistance/type 2 direction" },
+
+        // --- INFLAMMATION / CARDIAC RISK (File 8) ---
+        { id: 69, category: "Chemistry", sub: "Inflammation", name: "CRP (C-Reactive Protein) - hs-CRP", unit: "mg/L", min: 0, max: 3.0, low: "Low inflammatory/cardiovascular-risk signal", high: ">3 mg/L = higher CVD-risk range; >10 mg/L often suggests active inflammation/infection rather than stable risk assessment" },
+        { id: 70, category: "Hematology", sub: "Inflammation", name: "ESR (Erythrocyte Sedimentation Rate)", unit: "mm/hr", min: 0, max: 20, low: "Usually not clinically important in isolation", high: "Inflammation, infection, autoimmune disease, malignancy and other causes" },
+
+        // --- CHEMISTRY - ELECTROLYTES & BASIC METABOLIC (Files 7 & 10) ---
+        { id: 71, category: "Chemistry", sub: "Electrolytes", name: "Sodium (Na+) - Serum", unit: "mmol/L", min: 136, max: 145, low: "Hyponatremia: water excess, SIADH, diuretics and other causes", high: "Hypernatremia: water loss/dehydration, diabetes insipidus and other causes" },
+        { id: 72, category: "Chemistry", sub: "Electrolytes", name: "Potassium (K+) - Serum", unit: "mmol/L", min: 3.5, max: 5.1, low: "Hypokalemia: diuretics, vomiting, diarrhea and other causes", high: "Hyperkalemia: renal failure, acidosis, medications; important cardiac-risk electrolyte" },
+        { id: 73, category: "Chemistry", sub: "Electrolytes", name: "Chloride (Cl-) - Serum", unit: "mmol/L", min: 98, max: 106, low: "Hypochloremia: vomiting, metabolic alkalosis and other causes", high: "Hyperchloremia: dehydration, normal-anion-gap metabolic acidosis and other causes" },
+        { id: 74, category: "Chemistry", sub: "Electrolytes", name: "Bicarbonate (HCO3-) - Serum", unit: "mmol/L", min: 22, max: 30, low: "Metabolic acidosis direction, including DKA or renal failure depending on context", high: "Metabolic alkalosis direction, including vomiting or diuretic use" },
+
+        // --- CHEMISTRY - CALCIUM & BONE (Files 7 & 10) ---
+        { id: 75, category: "Chemistry", sub: "Bone/Minerals", name: "Calcium (Total) - Serum", unit: "mmol/L", min: 2.12, max: 2.62, low: "Hypocalcemia: vitamin D deficiency, hypoparathyroidism and other causes", high: "Hypercalcemia: hyperparathyroidism, malignancy, sarcoidosis and other causes" },
+        { id: 76, category: "Chemistry", sub: "Bone/Minerals", name: "Phosphorus (Inorganic)", unit: "mmol/L", min: 0.81, max: 1.45, low: "Hypophosphatemia: malnutrition/refeeding, DKA recovery and other causes", high: "Hyperphosphatemia: renal failure, hypoparathyroidism and other causes" }
+    ];
+
+    const labTestInfo = {
+        "1": {
+                "measures": "The concentration of haemoglobin, the oxygen-carrying protein inside red blood cells.",
+                "how": "A venous blood sample is collected into an EDTA tube and analysed as part of a complete blood count (CBC/FBC) by an automated haematology analyser.",
+                "use": "Used mainly to detect and grade anaemia or identify an abnormally high red-cell concentration. Interpret together with Hct, RBC count, MCV and the clinical picture."
+        },
+        "2": {
+                "measures": "The concentration of haemoglobin, the oxygen-carrying protein inside red blood cells.",
+                "how": "A venous blood sample is collected into an EDTA tube and analysed as part of a complete blood count (CBC/FBC) by an automated haematology analyser.",
+                "use": "Used mainly to detect and grade anaemia or identify an abnormally high red-cell concentration. Interpret together with Hct, RBC count, MCV and the clinical picture."
+        },
+        "3": {
+                "measures": "The number of circulating red blood cells per litre of blood.",
+                "how": "EDTA-anticoagulated venous blood is run through an automated haematology analyser, which counts individual red cells electronically or optically.",
+                "use": "Helps assess anaemia and erythrocytosis. It is most useful when interpreted with Hb, Hct and red-cell indices."
+        },
+        "4": {
+                "measures": "The number of circulating red blood cells per litre of blood.",
+                "how": "EDTA-anticoagulated venous blood is run through an automated haematology analyser, which counts individual red cells electronically or optically.",
+                "use": "Helps assess anaemia and erythrocytosis. It is most useful when interpreted with Hb, Hct and red-cell indices."
+        },
+        "5": {
+                "measures": "The percentage of whole-blood volume occupied by red blood cells.",
+                "how": "Usually calculated automatically from the RBC count and MCV on a CBC analyser; it can also be measured by centrifuging blood in a capillary tube.",
+                "use": "Low values support anaemia; high values may occur with dehydration or erythrocytosis/polycythaemia."
+        },
+        "6": {
+                "measures": "The percentage of whole-blood volume occupied by red blood cells.",
+                "how": "Usually calculated automatically from the RBC count and MCV on a CBC analyser; it can also be measured by centrifuging blood in a capillary tube.",
+                "use": "Low values support anaemia; high values may occur with dehydration or erythrocytosis/polycythaemia."
+        },
+        "7": {
+                "measures": "The average volume (size) of one red blood cell.",
+                "how": "Calculated automatically from the haematocrit and RBC count during a CBC.",
+                "use": "A key first step in classifying anaemia: low MCV = microcytic, normal = normocytic, high = macrocytic."
+        },
+        "8": {
+                "measures": "The average mass of haemoglobin contained in each red blood cell.",
+                "how": "Calculated by the analyser from haemoglobin concentration and RBC count.",
+                "use": "Helps describe red-cell haemoglobin content. A low MCH commonly accompanies microcytic, hypochromic anaemia."
+        },
+        "9": {
+                "measures": "The average concentration of haemoglobin within the packed red-cell volume.",
+                "how": "Calculated from haemoglobin and haematocrit values on the CBC analyser.",
+                "use": "Low MCHC suggests hypochromia; an unusually high MCHC can be seen in spherocytosis or analytical interference."
+        },
+        "10": {
+                "measures": "How much red blood cell size varies within the sample (anisocytosis).",
+                "how": "The automated analyser measures the distribution of red-cell volumes and calculates the RDW.",
+                "use": "A high RDW means red cells vary more in size. It can support iron deficiency and mixed anaemia patterns when interpreted with MCV."
+        },
+        "11": {
+                "measures": "The proportion of young, newly released red blood cells (reticulocytes).",
+                "how": "EDTA blood is stained or analysed with fluorescent dyes that detect residual RNA in immature red cells.",
+                "use": "Shows whether bone marrow is responding to anaemia: high reticulocytes suggest increased production after bleeding/haemolysis; low values suggest poor production."
+        },
+        "12": {
+                "measures": "The total number of white blood cells circulating in blood.",
+                "how": "EDTA blood is analysed on an automated haematology analyser as part of the CBC.",
+                "use": "Used to detect leukocytosis or leukopenia. The differential count is needed to determine which white-cell type is responsible."
+        },
+        "13": {
+                "measures": "The percentage of white blood cells that are mature segmented neutrophils.",
+                "how": "Measured by an automated WBC differential; a blood film may be reviewed manually if the analyser flags abnormalities.",
+                "use": "High percentages often accompany bacterial inflammation or stress; low percentages may occur with viral illness or marrow/drug effects. Absolute neutrophil count is usually more clinically useful."
+        },
+        "14": {
+                "measures": "The actual number of neutrophils circulating per litre of blood.",
+                "how": "Usually calculated from the total WBC count and neutrophil fraction, or reported directly by the automated analyser.",
+                "use": "Used to assess neutrophilia and, importantly, neutropenia-related infection risk."
+        },
+        "15": {
+                "measures": "The absolute number of circulating lymphocytes.",
+                "how": "Measured from the automated WBC differential on EDTA blood.",
+                "use": "High values commonly occur with viral responses and some lymphoproliferative disorders; low values may indicate immunosuppression or severe systemic illness."
+        },
+        "16": {
+                "measures": "The absolute number of circulating monocytes.",
+                "how": "Measured as part of the automated WBC differential on EDTA blood.",
+                "use": "Monocytosis can accompany chronic infection/inflammation, recovery from infection and some myeloid disorders."
+        },
+        "17": {
+                "measures": "The absolute number of circulating eosinophils.",
+                "how": "Measured by automated differential counting; abnormal results may be confirmed on a peripheral blood film.",
+                "use": "Eosinophilia classically suggests allergy/asthma, parasitic disease, drug reactions or selected haematologic disorders."
+        },
+        "18": {
+                "measures": "The absolute number of circulating basophils.",
+                "how": "Measured as part of an automated white-cell differential; a blood film can confirm marked abnormalities.",
+                "use": "Basophilia may occur with allergic states and is an important clue in some myeloproliferative disorders such as CML."
+        },
+        "19": {
+                "measures": "The number of platelets circulating in blood.",
+                "how": "EDTA blood is analysed electronically/optically by the CBC analyser; a blood film can check for platelet clumping or abnormal morphology.",
+                "use": "Low platelets increase bleeding risk; high platelets may be reactive or due to a myeloproliferative disorder."
+        },
+        "20": {
+                "measures": "The average size of circulating platelets.",
+                "how": "Calculated from the platelet size distribution generated by an automated haematology analyser.",
+                "use": "Helps interpret thrombocytopenia: larger platelets can suggest increased peripheral destruction with marrow compensation, although MPV is not diagnostic by itself."
+        },
+        "21": {
+                "measures": "The fraction of whole-blood volume occupied by platelets, similar to haematocrit for red cells.",
+                "how": "Calculated by the analyser from platelet count and mean platelet volume.",
+                "use": "Reflects total circulating platelet mass and is mainly interpreted together with platelet count and MPV."
+        },
+        "22": {
+                "measures": "How long plasma takes to clot through the extrinsic and common coagulation pathways.",
+                "how": "Blood is collected into a sodium-citrate tube. In the laboratory, tissue factor and calcium are added to plasma and clotting time is measured.",
+                "use": "Commonly used for warfarin monitoring and to assess vitamin K deficiency, liver dysfunction or factor VII/common-pathway abnormalities. INR is often reported with PT."
+        },
+        "23": {
+                "measures": "How long plasma takes to clot through the intrinsic and common coagulation pathways.",
+                "how": "Citrated plasma is mixed with an activator, phospholipid and calcium; the time until clot formation is measured.",
+                "use": "Used to assess intrinsic-pathway factor deficiencies and to monitor unfractionated heparin in appropriate settings."
+        },
+        "24": {
+                "measures": "Fragments produced when cross-linked fibrin clots are broken down.",
+                "how": "A citrated plasma sample is tested using an immunoassay that detects D-dimer fragments.",
+                "use": "A negative result can help exclude venous thromboembolism in appropriately selected low/intermediate-risk patients. High values are nonspecific and can occur in DVT/PE, DIC, infection, inflammation, pregnancy and after surgery."
+        },
+        "25": {
+                "measures": "The concentration of glucose in blood after a fasting period.",
+                "how": "After usually at least 8 hours without caloric intake, venous blood is collected and plasma/serum glucose is measured enzymatically.",
+                "use": "Used to screen for and diagnose disorders of glucose regulation such as diabetes and to detect hypoglycaemia."
+        },
+        "26": {
+                "measures": "The percentage of haemoglobin that has glucose irreversibly attached to it.",
+                "how": "A whole-blood sample is analysed, commonly by HPLC, immunoassay or another standardised method. Fasting is not required.",
+                "use": "Reflects average glycaemia over roughly the previous 2–3 months. Results can be misleading when red-cell lifespan or haemoglobin structure is abnormal."
+        },
+        "27": {
+                "measures": "How effectively the body handles a standard oral glucose load.",
+                "how": "A fasting glucose sample is taken, the patient drinks a standard glucose solution (commonly 75 g in adults), and blood glucose is measured again, typically at 2 hours.",
+                "use": "Used to diagnose impaired glucose tolerance and diabetes when fasting or other glucose results are uncertain or when specifically indicated."
+        },
+        "28": {
+                "measures": "The total cholesterol concentration carried in all major lipoprotein particles.",
+                "how": "A serum or plasma sample is measured using an enzymatic chemistry assay; fasting may not be necessary for routine testing.",
+                "use": "Part of cardiovascular risk assessment. It is interpreted with LDL, HDL, triglycerides and the patient's overall risk factors."
+        },
+        "29": {
+                "measures": "Cholesterol carried mainly in low-density lipoprotein particles.",
+                "how": "LDL may be calculated from the lipid profile or measured directly, depending on the laboratory and triglyceride level.",
+                "use": "A major marker of atherogenic cardiovascular risk and a primary target of lipid-lowering therapy."
+        },
+        "30": {
+                "measures": "Cholesterol carried in high-density lipoprotein particles.",
+                "how": "Measured from serum/plasma using a direct or precipitation-based chemistry method as part of the lipid profile.",
+                "use": "Low HDL is associated with higher cardiovascular risk. HDL should be interpreted as part of the full lipid and clinical risk profile."
+        },
+        "31": {
+                "measures": "Cholesterol carried in high-density lipoprotein particles.",
+                "how": "Measured from serum/plasma using a direct or precipitation-based chemistry method as part of the lipid profile.",
+                "use": "Low HDL is associated with higher cardiovascular risk. HDL should be interpreted as part of the full lipid and clinical risk profile."
+        },
+        "32": {
+                "measures": "The concentration of triglyceride fats circulating in lipoproteins.",
+                "how": "Measured enzymatically in serum/plasma. Fasting may be requested when triglycerides are markedly elevated or for selected clinical questions.",
+                "use": "High triglycerides are associated with insulin resistance/metabolic syndrome; very high levels can increase pancreatitis risk."
+        },
+        "33": {
+                "measures": "Alanine aminotransferase, an enzyme concentrated mainly in hepatocytes.",
+                "how": "A serum/plasma sample is analysed photometrically or enzymatically on a clinical chemistry analyser.",
+                "use": "ALT rises with hepatocellular injury and is generally more liver-specific than AST."
+        },
+        "34": {
+                "measures": "Aspartate aminotransferase, an enzyme present in liver, skeletal muscle, heart and other tissues.",
+                "how": "Measured enzymatically from serum/plasma on a chemistry analyser.",
+                "use": "Helps detect hepatocellular injury but is less liver-specific than ALT because it also rises with muscle injury."
+        },
+        "35": {
+                "measures": "Aspartate aminotransferase, an enzyme present in liver, skeletal muscle, heart and other tissues.",
+                "how": "Measured enzymatically from serum/plasma on a chemistry analyser.",
+                "use": "Helps detect hepatocellular injury but is less liver-specific than ALT because it also rises with muscle injury."
+        },
+        "36": {
+                "measures": "Alkaline phosphatase activity, produced mainly by bile-duct epithelium and bone.",
+                "how": "Serum/plasma enzyme activity is measured on a chemistry analyser.",
+                "use": "High ALP may indicate cholestasis/biliary obstruction or increased bone turnover. GGT can help determine whether an ALP rise is hepatobiliary in origin."
+        },
+        "37": {
+                "measures": "Gamma-glutamyl transferase activity, an enzyme associated especially with the hepatobiliary system.",
+                "how": "Measured enzymatically from a serum/plasma sample.",
+                "use": "Useful for supporting a liver/biliary source when ALP is raised. It can also increase with alcohol use and several medications."
+        },
+        "38": {
+                "measures": "The total concentration of bilirubin produced from haem breakdown, including conjugated and unconjugated forms.",
+                "how": "Serum/plasma bilirubin is measured by a photometric chemistry method; direct bilirubin can be measured separately when needed.",
+                "use": "Used to evaluate jaundice and differentiate haemolytic, hepatocellular and obstructive/cholestatic processes with other tests."
+        },
+        "39": {
+                "measures": "The concentration of albumin, the major protein synthesised by the liver.",
+                "how": "A serum sample is measured using a dye-binding or equivalent chemistry method.",
+                "use": "Helps assess liver synthetic function, nutritional/protein status and protein loss. Low albumin can also occur with inflammation and renal or gastrointestinal loss."
+        },
+        "40": {
+                "measures": "The combined concentration of albumin and globulin proteins in serum.",
+                "how": "Serum total protein is usually measured by a colorimetric biuret method.",
+                "use": "Helps assess nutrition, liver disease, protein loss, dehydration and conditions with increased immunoglobulins such as plasma-cell disorders."
+        },
+        "41": {
+                "measures": "Serum creatinine, a waste product generated mainly from muscle creatine metabolism.",
+                "how": "A serum/plasma sample is measured by an enzymatic or Jaffé chemistry method.",
+                "use": "Used as a marker of renal filtration and to calculate eGFR. It is influenced by muscle mass, age and other factors."
+        },
+        "42": {
+                "measures": "Serum creatinine, a waste product generated mainly from muscle creatine metabolism.",
+                "how": "A serum/plasma sample is measured by an enzymatic or Jaffé chemistry method.",
+                "use": "Used as a marker of renal filtration and to calculate eGFR. It is influenced by muscle mass, age and other factors."
+        },
+        "43": {
+                "measures": "An estimate of how much blood the kidneys filter each minute.",
+                "how": "It is calculated rather than directly measured, using serum creatinine plus demographic variables in a validated equation.",
+                "use": "Used to stage and monitor chronic kidney disease. Trends and persistence over time are important."
+        },
+        "44": {
+                "measures": "The amount of nitrogen in blood that comes from urea, a product of protein metabolism.",
+                "how": "Serum/plasma urea is measured enzymatically and reported as BUN in some laboratories.",
+                "use": "Rises with reduced renal excretion, dehydration and increased protein breakdown; low values can occur with poor protein intake or reduced liver urea production."
+        },
+        "45": {
+                "measures": "The number of CD4-positive helper T lymphocytes in blood.",
+                "how": "EDTA blood is labelled with fluorescent antibodies and analysed by flow cytometry to identify and count CD4 T cells.",
+                "use": "Used mainly to assess cellular immune function in HIV and to estimate risk of opportunistic infections."
+        },
+        "46": {
+                "measures": "Prostate-specific antigen, a protein produced by prostate tissue.",
+                "how": "A serum sample is tested using an immunoassay; total PSA is most commonly measured, with free PSA sometimes added.",
+                "use": "Used in prostate assessment and monitoring. PSA can rise with BPH, prostatitis, instrumentation and cancer, so it is not cancer-specific."
+        },
+        "47": {
+                "measures": "Alpha-fetoprotein, a fetal protein that can be produced by certain tumours and regenerating liver tissue.",
+                "how": "Measured in serum using an immunoassay.",
+                "use": "Used mainly as a tumour marker in hepatocellular carcinoma and selected germ-cell tumours, usually for assessment/monitoring rather than diagnosis alone."
+        },
+        "48": {
+                "measures": "CA-125, a glycoprotein associated with tissues derived from the coelomic epithelium.",
+                "how": "Measured in serum using an immunoassay.",
+                "use": "Mainly used to monitor selected ovarian cancers. It can also rise in benign conditions such as endometriosis, menstruation, pregnancy and peritoneal inflammation."
+        },
+        "49": {
+                "measures": "Cardiac troponin I released into blood when myocardial cells are injured.",
+                "how": "A venous blood sample is analysed with a high-sensitivity cardiac troponin immunoassay. Serial samples are often compared because the rise/fall pattern matters.",
+                "use": "The preferred biomarker for detecting myocardial injury. Acute myocardial infarction requires a compatible rise/fall plus clinical evidence of ischaemia, not an elevated troponin alone."
+        },
+        "50": {
+                "measures": "The MB isoenzyme of creatine kinase, found in relatively high concentration in cardiac muscle.",
+                "how": "Serum/plasma is tested using an immunoassay or enzymatic method; serial measurements may be used.",
+                "use": "Can support detection of myocardial injury and reinfarction, but it is less cardiac-specific and generally less preferred than troponin."
+        },
+        "51": {
+                "measures": "Myoglobin, a small oxygen-binding protein released rapidly from damaged cardiac or skeletal muscle.",
+                "how": "Measured from serum/plasma using an immunoassay, often early after suspected muscle injury.",
+                "use": "It rises early after muscle injury but is not specific for the heart, so it cannot diagnose myocardial infarction by itself."
+        },
+        "52": {
+                "measures": "The International Normalized Ratio standardises prothrombin time so results from different thromboplastin reagents can be compared.",
+                "how": "Blood is collected into a sodium-citrate tube. The laboratory measures prothrombin time and calculates the INR using the reagent sensitivity.",
+                "use": "Used mainly to monitor warfarin and to assess prolonged extrinsic/common-pathway clotting in conditions such as vitamin K deficiency or liver dysfunction. A normal non-anticoagulated INR is around 1."
+        },
+        "53": {
+                "measures": "The concentration or functional activity of fibrinogen (factor I), the soluble protein that thrombin converts into fibrin.",
+                "how": "Citrated plasma is tested with a clot-based fibrinogen method, commonly the Clauss method.",
+                "use": "Low fibrinogen supports consumption such as DIC, severe liver dysfunction or fibrinolysis. Fibrinogen can rise as an acute-phase reactant."
+        },
+        "54": {
+                "measures": "The time required for fibrin clot formation after thrombin is added directly to citrated plasma.",
+                "how": "The laboratory adds a standard thrombin reagent to citrated plasma and measures the time to clot formation.",
+                "use": "Helps evaluate the final conversion of fibrinogen to fibrin. It is prolonged by heparin, low/abnormal fibrinogen and fibrin degradation products."
+        },
+        "55": {
+                "measures": "Ferritin, the major intracellular iron-storage protein; serum ferritin broadly reflects body iron stores.",
+                "how": "Serum is analysed by an immunoassay.",
+                "use": "A key test for iron stores. Low ferritin strongly supports iron deficiency. Ferritin is also an acute-phase reactant, so inflammation can raise it despite iron deficiency. Adult reference intervals are sex- and laboratory-dependent."
+        },
+        "56": {
+                "measures": "The amount of circulating iron bound mainly to transferrin.",
+                "how": "Serum is collected, preferably in the morning; iron is measured by a chemistry assay.",
+                "use": "Low serum iron occurs in both iron deficiency and anemia of chronic disease, so it should be interpreted with ferritin, TIBC and transferrin saturation."
+        },
+        "57": {
+                "measures": "The total iron-binding capacity of circulating transferrin.",
+                "how": "TIBC is measured or calculated from serum transferrin/iron-binding assays.",
+                "use": "TIBC usually rises in iron deficiency and is often normal or reduced in inflammatory/chronic disease states. Interpret it with ferritin and transferrin saturation."
+        },
+        "58": {
+                "measures": "The percentage of transferrin iron-binding sites that are occupied by iron.",
+                "how": "Calculated from serum iron and TIBC: serum iron divided by TIBC, multiplied by 100.",
+                "use": "Low saturation supports limited available iron; high saturation can suggest iron overload. It is most useful as part of a complete iron-study pattern."
+        },
+        "59": {
+                "measures": "Cystatin C, a small protein produced by nucleated cells and cleared mainly by glomerular filtration.",
+                "how": "Serum is analysed by an immunoturbidimetric or immunonephelometric assay.",
+                "use": "Used as an alternative marker of kidney filtration and can be less affected by muscle mass than creatinine. Higher cystatin C generally indicates lower GFR."
+        },
+        "60": {
+                "measures": "The concentration of ammonia in plasma, a nitrogen-containing product normally detoxified mainly by the liver.",
+                "how": "Plasma must be collected and handled rapidly, often kept cold, because delayed processing can falsely increase ammonia.",
+                "use": "Can support evaluation of hepatic encephalopathy and selected metabolic disorders, but the value does not perfectly correlate with encephalopathy severity."
+        },
+        "61": {
+                "measures": "Apolipoprotein A-I, the major structural protein of HDL particles.",
+                "how": "Serum is measured by immunoturbidimetric or similar immunochemical methods.",
+                "use": "Used for cardiovascular-risk assessment. Lower Apo A-I generally indicates less HDL-associated protective apolipoprotein. Adult thresholds can differ by sex."
+        },
+        "62": {
+                "measures": "Apolipoprotein B, the principal protein on atherogenic particles such as LDL, VLDL remnants and IDL.",
+                "how": "Measured from serum by immunoturbidimetric assay.",
+                "use": "Apo B approximates the number of circulating atherogenic particles. Higher values are associated with higher cardiovascular risk."
+        },
+        "63": {
+                "measures": "Lipoprotein(a), an LDL-like particle containing apolipoprotein(a) that is largely genetically determined.",
+                "how": "Measured in serum using an immunoassay. Laboratories may report mass in mg/dL or particle concentration in nmol/L.",
+                "use": "Used as an inherited cardiovascular-risk marker. Lp(a) mass and nmol/L are not reliably interconvertible because apo(a) particle size varies."
+        },
+        "64": {
+                "measures": "Lactate dehydrogenase activity, an enzyme present in many tissues including red cells, liver, muscle, kidney and lung.",
+                "how": "Serum enzyme activity is measured on a chemistry analyser.",
+                "use": "LDH is a nonspecific tissue-injury marker. It may rise with hemolysis, liver disease, tissue damage, malignancy and many other processes."
+        },
+        "65": {
+                "measures": "Carcinoembryonic antigen, a glycoprotein tumour marker.",
+                "how": "Serum is analysed by immunoassay.",
+                "use": "Used mainly for monitoring selected cancers, especially colorectal cancer, rather than screening. Smoking and benign inflammatory/hepatic conditions can also elevate CEA."
+        },
+        "66": {
+                "measures": "Carbohydrate antigen 19-9, a tumour-associated carbohydrate antigen.",
+                "how": "Serum is analysed by immunoassay.",
+                "use": "Used mainly as an adjunct and for monitoring pancreatic/biliary malignancies. Benign cholestasis and pancreatitis can also raise it, so it is not diagnostic by itself."
+        },
+        "67": {
+                "measures": "The concentration of circulating insulin.",
+                "how": "A fasting serum sample is commonly analysed using an immunoassay.",
+                "use": "Helps assess endogenous/exogenous insulin patterns, hypoglycaemia and insulin resistance. In diabetes, insulin should be interpreted together with glucose and C-peptide."
+        },
+        "68": {
+                "measures": "C-peptide released in equal molar amounts with endogenous insulin when proinsulin is cleaved.",
+                "how": "A fasting serum sample is measured using an immunoassay.",
+                "use": "Shows endogenous pancreatic insulin production. Low C-peptide supports beta-cell failure/type 1 direction; preserved or high C-peptide supports ongoing endogenous insulin secretion."
+        },
+        "69": {
+                "measures": "C-reactive protein at low concentrations using a high-sensitivity assay.",
+                "how": "Serum/plasma CRP is measured using a high-sensitivity immunoassay.",
+                "use": "Can be used for cardiovascular-risk assessment when the patient is clinically stable. Markedly elevated values, especially above about 10 mg/L, are more suggestive of active inflammation/infection and should not be interpreted purely as CVD risk."
+        },
+        "70": {
+                "measures": "How far red blood cells settle through anticoagulated blood in one hour.",
+                "how": "Anticoagulated blood is placed in a vertical calibrated tube and the sedimentation distance is measured after one hour.",
+                "use": "A nonspecific marker of inflammation. ESR can rise in infection, autoimmune disease, malignancy, anemia, pregnancy and other states."
+        },
+        "71": {
+                "measures": "Serum sodium concentration, the major extracellular cation.",
+                "how": "Serum/plasma sodium is usually measured by ion-selective electrode.",
+                "use": "Central to assessment of body-water balance and osmolality. Low sodium is hyponatremia; high sodium is hypernatremia."
+        },
+        "72": {
+                "measures": "Serum potassium concentration, a key intracellular cation affecting membrane and cardiac electrical activity.",
+                "how": "Measured from serum/plasma using an ion-selective electrode. Hemolysis can falsely elevate potassium.",
+                "use": "Potassium abnormalities are clinically important because both low and high values can cause muscle weakness and cardiac arrhythmias."
+        },
+        "73": {
+                "measures": "Serum chloride concentration, a major extracellular anion.",
+                "how": "Measured by ion-selective electrode as part of an electrolyte panel.",
+                "use": "Helps interpret fluid balance and acid-base disorders, particularly together with sodium and bicarbonate."
+        },
+        "74": {
+                "measures": "Serum total carbon dioxide, used clinically as an approximation of bicarbonate concentration.",
+                "how": "Measured enzymatically/electrode-based from serum or plasma depending on the analyser.",
+                "use": "Low bicarbonate supports metabolic acidosis or compensation for respiratory alkalosis; high bicarbonate supports metabolic alkalosis or compensation for respiratory acidosis."
+        },
+        "75": {
+                "measures": "Total serum calcium, including protein-bound and ionised fractions.",
+                "how": "Serum is analysed by a colorimetric chemistry method. Total calcium is affected by albumin concentration.",
+                "use": "Used to assess calcium disorders. Abnormal total calcium may require albumin correction or direct ionised calcium measurement depending on the clinical situation."
+        },
+        "76": {
+                "measures": "Inorganic phosphate concentration in serum.",
+                "how": "Serum phosphate is measured by a photometric chemistry assay.",
+                "use": "Important for bone/mineral metabolism, ATP production and renal function. Levels are strongly influenced by kidney function, parathyroid hormone and vitamin D."
+        }
+};
+
+
+    // ============================================================
+    // LIBRARY UNIT SYSTEM
+    // The reference intervals are NOT changed; only the numeric
+    // representation and unit label are converted.
+    // ============================================================
+    let libraryUnitSystem = 'international';
+
+    // Conversions used for the Sri Lankan / conventional display.
+    // Tests not listed here keep their existing unit.
+    const sriLankaUnitConversions = {
+        // Hemoglobin: g/L -> g/dL
+        1:  { unit: 'g/dL', factor: 0.1, decimals: 1 },
+        2:  { unit: 'g/dL', factor: 0.1, decimals: 1 },
+
+        // WBC + absolute white-cell counts: x10^9/L -> /Cu mm
+        12: { unit: '/Cu mm', factor: 1000, decimals: 0 },
+        14: { unit: '/Cu mm', factor: 1000, decimals: 0 },
+        15: { unit: '/Cu mm', factor: 1000, decimals: 0 },
+        16: { unit: '/Cu mm', factor: 1000, decimals: 0 },
+        17: { unit: '/Cu mm', factor: 1000, decimals: 0 },
+        18: { unit: '/Cu mm', factor: 1000, decimals: 0 },
+
+        // Platelets: x10^9/L -> /Cu mm
+        19: { unit: '/Cu mm', factor: 1000, decimals: 0 },
+
+        // Glucose: mmol/L -> mg/dL
+        25: { unit: 'mg/dL', factor: 18.0182, decimals: 0 },
+        27: { unit: 'mg/dL', factor: 18.0182, decimals: 0 },
+
+        // New study tests
+        53: { unit: 'mg/dL', factor: 100, decimals: 0 },          // fibrinogen g/L -> mg/dL
+        56: { unit: 'µg/dL', factor: 5.585, decimals: 0 },        // serum iron µmol/L -> µg/dL
+        57: { unit: 'µg/dL', factor: 5.585, decimals: 0 },        // TIBC µmol/L -> µg/dL
+        61: { unit: 'mg/dL', factor: 100, decimals: 0 },          // Apo A-I g/L -> mg/dL
+        62: { unit: 'mg/dL', factor: 100, decimals: 0 },          // Apo B g/L -> mg/dL
+        67: { unit: 'µIU/mL', factor: 0.14399, decimals: 1 },     // insulin pmol/L -> µIU/mL
+        68: { unit: 'ng/mL', factor: 3.021, decimals: 1 },        // C-peptide nmol/L -> ng/mL
+        75: { unit: 'mg/dL', factor: 4.008, decimals: 1 },        // calcium mmol/L -> mg/dL
+        76: { unit: 'mg/dL', factor: 3.097, decimals: 1 }         // phosphorus mmol/L -> mg/dL
+    };
+
+    function formatLabDisplayNumber(value, decimals = null) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return value;
+
+        if (decimals !== null) {
+            const fixed = number.toFixed(decimals);
+            return fixed
+                .replace(/\.0+$/, '')
+                .replace(/(\.\d*?)0+$/, '$1');
+        }
+
+        if (Number.isInteger(number)) return String(number);
+        return String(Number(number.toFixed(3)));
+    }
+
+    function getDisplayedLab(item) {
+        if (libraryUnitSystem !== 'srilanka') {
+            return {
+                min: item.min,
+                max: item.max,
+                unit: item.unit,
+                decimals: null
+            };
+        }
+
+        const conversion = sriLankaUnitConversions[item.id];
+
+        if (!conversion) {
+            return {
+                min: item.min,
+                max: item.max,
+                unit: item.unit,
+                decimals: null
+            };
+        }
+
+        return {
+            min: Number(item.min) * conversion.factor,
+            max: Number(item.max) * conversion.factor,
+            unit: conversion.unit,
+            decimals: conversion.decimals
+        };
+    }
+
+    function getDisplayedRange(item) {
+        const displayed = getDisplayedLab(item);
+        return {
+            min: formatLabDisplayNumber(displayed.min, displayed.decimals),
+            max: formatLabDisplayNumber(displayed.max, displayed.decimals),
+            unit: displayed.unit
+        };
+    }
+
+    function refreshUnitFilter() {
+        const unitFilter = document.getElementById('libraryUnitFilter');
+        if (!unitFilter) return;
+
+        const units = [...new Set(
+            labData.map(item => getDisplayedLab(item).unit)
+        )].sort();
+
+        unitFilter.innerHTML =
+            '<option value="all">All units</option>' +
+            units.map(unit => `<option value="${unit}">${unit}</option>`).join('');
+
+        currentUnit = 'all';
+        unitFilter.value = 'all';
+    }
+
+    function changeLibraryUnitSystem(system) {
+        libraryUnitSystem = system === 'srilanka' ? 'srilanka' : 'international';
+        localStorage.setItem('labHubUnitSystem', libraryUnitSystem);
+
+        const note = document.getElementById('unitSystemNote');
+
+        if (note) {
+            note.innerHTML = libraryUnitSystem === 'srilanka'
+                ? '<i class="fas fa-circle-info"></i><span><strong>Sri Lankan / Conventional units:</strong> the same study reference intervals are mathematically converted into common local report units. Laboratory-specific reference intervals are intentionally not substituted.</span>'
+                : '<i class="fas fa-circle-info"></i><span><strong>International units:</strong> original study values and units are shown.</span>';
+        }
+
+        refreshUnitFilter();
+        syncLibraryFilters();
+    }
+
+
+    // ============================================================
+    // 2. RENDER FUNCTIONS
+    // ============================================================
+    let currentCategory = 'all';
+    let currentSubcategory = 'all';
+    let currentUnit = 'all';
+    let currentTab = 'library';
+
+    function renderLibrary(filterText = '', category = currentCategory, subcategory = currentSubcategory, unit = currentUnit) {
+        const q = filterText.trim().toLowerCase();
+
+        const filtered = labData.filter(item => {
+            const displayed = getDisplayedLab(item);
+
+            const matchText =
+                item.name.toLowerCase().includes(q) ||
+                displayed.unit.toLowerCase().includes(q) ||
+                item.sub.toLowerCase().includes(q) ||
+                item.category.toLowerCase().includes(q);
+
+            const matchCategory = category === 'all' || item.category === category;
+            const matchSubcategory = subcategory === 'all' || item.sub === subcategory;
+            const matchUnit = unit === 'all' || displayed.unit === unit;
+
+            return matchText && matchCategory && matchSubcategory && matchUnit;
+        });
+
+        document.getElementById('resultCounter').innerText = `Showing ${filtered.length} / ${labData.length}`;
+        const container = document.getElementById('libraryList');
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-flask-vial"></i>
+                    <h5>No matching tests</h5>
+                    <p class="mb-0">Try clearing one of the filters or using a broader search.</p>
+                </div>
+            `;
+            return;
+        }
+
+        let rows = '';
+
+        filtered.forEach(item => {
+            const display = getDisplayedRange(item);
+
+            rows += `
+                <tr>
+                    <td class="table-test-name">
+                        <span class="test-name-with-info">
+                            <span>${item.name}</span>
+                            <button class="test-info-button" type="button"
+                                    onclick="openTestInfo(${item.id})"
+                                    title="About ${item.name}"
+                                    aria-label="About ${item.name}">?</button>
+                        </span>
+                    </td>
+
+                    <td class="table-category">
+                        <span class="category-badge">${item.category}</span>
+                    </td>
+
+                    <td class="table-sub">
+                        <span class="sub-badge">${item.sub}</span>
+                    </td>
+
+                    <td>
+                        <span class="table-limit-label">Low limit</span>
+                        <span class="table-number">${display.min}</span>
+                    </td>
+
+                    <td>
+                        <span class="table-limit-label">High limit</span>
+                        <span class="table-number">${display.max}</span>
+                    </td>
+
+                    <td class="table-unit">${display.unit}</td>
+
+                    <td class="table-normal-range">
+                        <span class="normal-range-cell">
+                            <i class="fas fa-circle-check"></i>
+                            Normal range: ${display.min} - ${display.max} ${display.unit}
+                        </span>
+                    </td>
+                </tr>
+            `;
+        });
+
+        container.innerHTML = `
+            <div class="library-table-wrap">
+                <table class="library-table">
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Category</th>
+                            <th>Subcategory</th>
+                            <th>Low Limit</th>
+                            <th>High Limit</th>
+                            <th>Unit</th>
+                            <th>Normal Range</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function openTestInfo(id) {
+        const test = labData.find(item => item.id === id);
+        const info = labTestInfo[id];
+        if (!test || !info) return;
+
+        document.getElementById('testInfoTitle').textContent = test.name;
+        const display = getDisplayedRange(test);
+        document.getElementById('testInfoMeta').textContent =
+            `${test.category} • ${test.sub} • Normal range: ${display.min} – ${display.max} ${display.unit}`;
+        document.getElementById('testInfoMeasures').textContent = info.measures;
+        document.getElementById('testInfoHow').textContent = info.how;
+        document.getElementById('testInfoUse').textContent = info.use;
+
+        const modal = document.getElementById('testInfoModal');
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeTestInfo() {
+        const modal = document.getElementById('testInfoModal');
+        if (!modal) return;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeTestInfo();
+    });
+
+    function resetFilters() {
+        document.getElementById('searchInput').value = '';
+        currentCategory = 'all';
+        currentSubcategory = 'all';
+        currentUnit = 'all';
+
+        const categoryFilter = document.getElementById('libraryCategoryFilter');
+        const subFilter = document.getElementById('librarySubFilter');
+        const unitFilter = document.getElementById('libraryUnitFilter');
+
+        if (categoryFilter) categoryFilter.value = 'all';
+        if (subFilter) subFilter.value = 'all';
+        if (unitFilter) unitFilter.value = 'all';
+
+        document.querySelectorAll('#categoryTabs .nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelector('#categoryTabs .nav-link[data-cat="all"]')?.classList.add('active');
+
+        updateSubcategoryOptions();
+        renderLibrary('', 'all', 'all', 'all');
+    }
+
+
+
+    // PATTERN TUTOR
+    // ============================================================
+    // PATTERN TUTOR — HIGH-YIELD STUDY LIBRARY
+    // ============================================================
+    const patternStudyCategories = [
+        {
+            id: "anemia",
+            title: "🩸 Anemia / Red Cell Patterns",
+            patterns: [
+                ["Hb ↓ + Hct ↓", "Anemia", "Confirms reduced red-cell mass. Next look at MCV and reticulocytes to classify it."],
+                ["Hb ↓ + MCV ↓", "Microcytic anemia", "Think mainly <strong>iron deficiency or thalassemia</strong>."],
+                ["Hb ↓ + MCV ↓ + MCH ↓", "Microcytic hypochromic anemia", "Small, pale red cells. <strong>Iron deficiency</strong> is a common cause."],
+                ["Hb ↓ + MCV ↓ + MCH ↓ + RDW ↑", "Iron-deficiency-type pattern", "Microcytic, hypochromic cells with variable size strongly support <strong>iron deficiency</strong>."],
+                ["Hb ↓ + MCV ↑", "Macrocytic anemia", "Think <strong>vitamin B12 or folate deficiency</strong>; also alcohol, liver disease, drugs, or marrow disease."],
+                ["Hb ↓ + Reticulocytes ↑", "Regenerative anemia", "The marrow is responding. Think <strong>hemolysis or recent blood loss</strong>."],
+                ["Hb ↓ + Reticulocytes ↓", "Hypoproliferative anemia", "The marrow response is poor. Think <strong>marrow failure, chronic disease, renal disease, or nutritional deficiency</strong>."],
+                ["Hb ↓ + WBC ↓ + Platelets ↓", "Pancytopenia", "All three cell lines are low. Think <strong>bone-marrow failure/infiltration, severe megaloblastic disease, drugs, or hypersplenism</strong>."],
+                ["Hb ↑ + Hct ↑", "Erythrocytosis / hemoconcentration", "Think <strong>polycythemia, chronic hypoxia, or dehydration</strong>."],
+                ["Hb ↓ + MCV ↓ + Platelets ↑", "Microcytic anemia with reactive thrombocytosis", "A combination often seen with <strong>iron deficiency</strong>."]
+            ]
+        },
+        {
+            id: "iron",
+            title: "🧲 Iron Study Patterns",
+            patterns: [
+                ["Ferritin ↓ + Serum iron ↓ + TIBC ↑ + TS ↓", "Classic iron-deficiency pattern", "Low stores + low circulating iron + increased binding capacity + low saturation strongly support <strong>iron deficiency</strong>."],
+                ["Serum iron ↓ + TIBC N/↓ + Ferritin N/↑", "Anemia of chronic inflammation direction", "Iron is low but ferritin is preserved/elevated and TIBC is not increased, which fits <strong>iron restriction from inflammation/chronic disease</strong>."],
+                ["Ferritin ↓", "Depleted iron stores", "Ferritin is the most direct routine clue to <strong>reduced body iron stores</strong>; interpret carefully during inflammation."],
+                ["TS ↓", "Low available iron", "Low transferrin saturation means relatively little transferrin-bound iron is available to tissues."],
+                ["Serum iron ↑ + TS ↑", "Iron overload direction", "Consider iron overload when circulating iron and transferrin saturation are increased."]
+            ]
+        },
+        {
+            id: "wbc",
+            title: "🦠 WBC / Infection Patterns",
+            patterns: [
+                ["WBC ↑ + Neutrophils ↑", "Neutrophilic leukocytosis", "Commonly suggests <strong>acute bacterial infection or inflammation</strong>. Stress and steroids can also cause it."],
+                ["WBC ↑ + Lymphocytes ↑", "Lymphocytic leukocytosis", "Often points toward a <strong>viral infection</strong>. Persistent marked elevation can suggest lymphoproliferative disease."],
+                ["WBC ↓ + Neutrophils ↓", "Leukopenia with neutropenia", "Think <strong>viral illness, drug effects, marrow suppression, severe infection, or autoimmune causes</strong>."],
+                ["WBC ↓ + Lymphocytes ↓", "Leukopenia with lymphopenia", "Can occur with <strong>immunosuppression, steroids, severe illness, viral disease, or marrow disease</strong>."],
+                ["Eosinophils ↑", "Eosinophilia", "Think <strong>allergy/asthma, parasitic infection, or drug reaction</strong>."],
+                ["Basophils ↑", "Basophilia", "Think especially about <strong>myeloproliferative disorders such as CML</strong>; allergy is another possibility."],
+                ["Monocytes ↑", "Monocytosis", "Think <strong>chronic infection/inflammation, recovery from infection, or some myeloid disorders</strong>."],
+                ["WBC ↑ + Neutrophils ↑ + Platelets ↑", "Reactive inflammatory pattern", "Infection or inflammation can raise both neutrophils and platelets."],
+                ["WBC ↓ + Neutrophils ↓ + Platelets ↓", "Marrow-suppression pattern", "Multiple low cell lines suggest <strong>marrow suppression/failure, drugs, severe infection, or hematologic disease</strong>."]
+            ]
+        },
+        {
+            id: "liver",
+            title: "🧬 Liver Patterns",
+            patterns: [
+                ["ALT ↑ + AST ↑", "Hepatocellular injury", "Think <strong>hepatitis, drug/toxin injury, ischemia, fatty liver disease, or other hepatocyte injury</strong>."],
+                ["ALT ↑ + AST ↑ + Bilirubin ↑", "Hepatocellular injury with jaundice", "Liver-cell injury is now also affecting bilirubin handling."],
+                ["ALP ↑ + GGT ↑", "Hepatobiliary / cholestatic pattern", "GGT helps show that the raised ALP is likely from the <strong>liver/biliary system rather than bone</strong>."],
+                ["ALP ↑ + GGT ↑ + Bilirubin ↑", "Cholestatic / obstructive pattern", "Think <strong>biliary obstruction or cholestatic disease</strong>."],
+                ["Albumin ↓ + PT ↑", "Reduced liver synthetic function", "The liver is struggling to make albumin and clotting factors. Think <strong>advanced chronic liver disease</strong>."],
+                ["Albumin ↓ + Total protein ↓", "Hypoproteinemic pattern", "Think <strong>chronic liver disease, malnutrition, renal protein loss, or protein-losing enteropathy</strong>."],
+                ["ALP ↑ + GGT ↑ + Albumin ↓", "Chronic cholestatic dysfunction", "Cholestasis plus low albumin suggests a more chronic or advanced hepatobiliary process."],
+                ["Severe liver dysfunction + neurological change + Ammonia ↑", "Hepatic encephalopathy direction", "Raised ammonia can <strong>support</strong> hepatic encephalopathy in the correct clinical setting, but it does not grade severity reliably."]
+            ]
+        },
+        {
+            id: "renal",
+            title: "🧫 Renal Patterns",
+            patterns: [
+                ["Creatinine ↑ + eGFR ↓", "Reduced renal filtration", "Strongly suggests <strong>renal impairment</strong>. Use history and trends to decide acute vs chronic."],
+                ["Creatinine ↑ + eGFR ↓ + Cystatin C ↑", "Concordant reduced-filtration pattern", "When creatinine/eGFR and cystatin C all point the same way, <strong>reduced GFR is more strongly supported</strong>."],
+                ["Creatinine ↑ + BUN ↑ + eGFR ↓", "Azotemia with renal impairment", "Multiple renal markers agree that filtration is reduced."],
+                ["BUN ↑ + Creatinine ↑", "Azotemia", "Think <strong>renal impairment or dehydration</strong>; clinical context helps separate causes."],
+                ["Creatinine ↑ + BUN ↑ + Albumin ↓", "Renal dysfunction with hypoalbuminemia", "If proteinuria is present, think about <strong>renal protein loss / chronic kidney disease</strong>."],
+                ["Creatinine ↓", "Low creatinine", "Most commonly reflects <strong>low muscle mass</strong> rather than improved kidney function."],
+                ["BUN ↓", "Low BUN", "Think <strong>low protein intake, malnutrition, or reduced hepatic urea production</strong>."]
+            ]
+        },
+        {
+            id: "coag",
+            title: "🩸 Coagulation Patterns",
+            patterns: [
+                ["PT ↑ alone", "Extrinsic-pathway abnormality", "Think <strong>warfarin, vitamin K deficiency, early liver disease, or factor VII deficiency</strong>."],
+                ["APTT ↑ alone", "Intrinsic-pathway abnormality", "Think <strong>heparin, hemophilia/factor deficiency, or lupus anticoagulant</strong>."],
+                ["PT ↑ + APTT ↑", "Multiple coagulation pathways prolonged", "Think <strong>severe liver dysfunction, DIC, severe vitamin K deficiency, or major anticoagulant effect</strong>."],
+                ["Platelets ↓ + D-dimer ↑", "Consumption / thrombosis pattern", "Raises concern for <strong>DIC or another consumptive/thrombotic process</strong>."],
+                ["Platelets ↓ + PT ↑ + APTT ↑ + D-dimer ↑", "DIC-like pattern", "Classic combination for <strong>disseminated intravascular coagulation</strong> in the correct clinical context."],
+                ["Platelets ↓ + PT/APTT ↑ + D-dimer ↑ + Fibrinogen ↓", "Stronger DIC consumption pattern", "Adding <strong>low fibrinogen</strong> strengthens the consumptive-coagulopathy pattern."],
+                ["INR ↑", "Prolonged PT/INR direction", "Think <strong>warfarin effect, vitamin K deficiency or impaired liver synthetic function</strong> depending on context."],
+                ["TT ↑", "Final fibrin-formation abnormality", "Think <strong>heparin effect, low/abnormal fibrinogen or fibrin degradation products</strong>."],
+                ["Platelets ↑", "Thrombocytosis", "Think <strong>reactive inflammation, iron deficiency, postsplenectomy state, or myeloproliferative disease</strong>."],
+                ["Platelets ↓", "Thrombocytopenia", "Think <strong>immune destruction, marrow failure, drugs, infection, DIC, or hypersplenism</strong>."]
+            ]
+        },
+        {
+            id: "metabolic",
+            title: "🍬 Glucose / Lipid Patterns",
+            patterns: [
+                ["Fasting glucose ↑ + HbA1c ↑", "Persistent hyperglycemia", "Strongly supports <strong>diabetes / poor glycemic control</strong>."],
+                ["Fasting glucose ↑ + OGTT ↑", "Abnormal glucose regulation", "Diabetes becomes likely when the values reach diagnostic thresholds."],
+                ["Fasting glucose ↑ + HbA1c ↑ + OGTT ↑", "Sustained diabetic-range pattern", "Current, long-term, and post-load glucose values all point toward <strong>diabetes with poor control</strong>."],
+                ["Fasting glucose ↓", "Hypoglycemia", "Think <strong>medications, fasting, endocrine disease, severe illness, or liver disease</strong>."],
+                ["LDL ↑ + Triglycerides ↑ + HDL ↓", "Atherogenic dyslipidemia", "An adverse lipid pattern associated with <strong>insulin resistance and increased cardiovascular risk</strong>."],
+                ["Total cholesterol ↑ + LDL ↑", "Hypercholesterolemic pattern", "Think <strong>primary/familial dyslipidemia or secondary causes</strong> such as hypothyroidism or nephrotic syndrome."],
+                ["Triglycerides ↑ + HDL ↓", "Insulin-resistance lipid pattern", "Commonly associated with <strong>metabolic syndrome and type 2 diabetes</strong>."],
+                ["Glucose ↑ + Triglycerides ↑ + HDL ↓", "Metabolic syndrome-type pattern", "Strongly suggests <strong>insulin resistance</strong> when the clinical features also fit."],
+                ["Hyperglycemia + Insulin ↓ + C-peptide ↓", "Low endogenous insulin production", "Supports a <strong>type 1 / beta-cell failure direction</strong> in the right clinical context."],
+                ["Hyperglycemia + Insulin N/↑ + C-peptide N/↑", "Preserved endogenous insulin / insulin resistance", "More consistent with an <strong>insulin-resistance / type 2 direction</strong> than complete beta-cell failure."],
+                ["Insulin ↑ + C-peptide ↓", "Exogenous insulin pattern", "High insulin with suppressed/low C-peptide can suggest <strong>exogenous insulin exposure</strong> in a hypoglycemia work-up."]
+            ]
+        },
+        {
+            id: "electrolytes",
+            title: "⚡ Electrolyte / Mineral Patterns",
+            patterns: [
+                ["Na+ ↓", "Hyponatremia", "Start by assessing <strong>volume status, serum osmolality, medications and SIADH-type causes</strong>."],
+                ["Na+ ↑", "Hypernatremia", "Usually reflects <strong>water deficit relative to sodium</strong>; think dehydration or impaired water access/handling."],
+                ["K+ ↓", "Hypokalemia", "Think <strong>GI loss, diuretics or intracellular shift</strong>; ECG effects become important when severe."],
+                ["K+ ↑", "Hyperkalemia", "Think <strong>renal failure, medications, acidosis or cell breakdown</strong>; first exclude a hemolysed sample."],
+                ["HCO3- ↓", "Metabolic-acidosis direction", "Low bicarbonate points toward <strong>metabolic acidosis</strong> or respiratory-alkalosis compensation; use blood gas/anion gap for the next step."],
+                ["HCO3- ↑", "Metabolic-alkalosis direction", "High bicarbonate points toward <strong>metabolic alkalosis</strong> or respiratory-acidosis compensation."],
+                ["Ca2+ ↓", "Hypocalcemia", "Think <strong>vitamin D deficiency, hypoparathyroidism, renal disease or low albumin</strong>; ionised calcium may be needed."],
+                ["Ca2+ ↑", "Hypercalcemia", "Think <strong>hyperparathyroidism or malignancy</strong> first, then use PTH to separate causes."],
+                ["Phosphate ↑ + renal dysfunction", "Renal phosphate retention", "Reduced kidney excretion can produce <strong>hyperphosphatemia</strong>."]
+            ]
+        },
+        {
+            id: "inflammation",
+            title: "🔥 Inflammation Patterns",
+            patterns: [
+                ["CRP ↑ + ESR ↑", "Systemic inflammatory pattern", "Both are nonspecific inflammatory markers; together they support <strong>active inflammation</strong> but do not identify the cause."],
+                ["CRP ↑ markedly + ESR N/↑", "Acute inflammatory direction", "CRP often changes more rapidly than ESR during <strong>acute infection/inflammation</strong>."],
+                ["ESR ↑ with modest/normal CRP", "Slower/chronic inflammatory signal", "ESR can remain elevated longer and is affected by <strong>anemia, age, pregnancy and immunoglobulins</strong>."],
+                ["hs-CRP >3 mg/L but <10 mg/L", "Higher CVD-risk category", "When clinically stable, this can indicate a <strong>higher inflammatory cardiovascular-risk signal</strong>."],
+                ["CRP >10 mg/L", "Active inflammation more likely", "Do not interpret a markedly raised CRP only as cardiovascular risk; <strong>infection/inflammation should be considered</strong>."]
+            ]
+        },
+        {
+            id: "cardiac",
+            title: "❤️ Cardiac Marker Patterns",
+            patterns: [
+                ["Troponin I ↑", "Myocardial injury", "Troponin elevation means <strong>heart-muscle injury</strong>, but it does not by itself prove myocardial infarction."],
+                ["Troponin I ↑ + rise/fall on serial tests", "Acute myocardial injury", "A changing troponin pattern supports <strong>acute</strong> rather than stable/chronic myocardial injury."],
+                ["Troponin rise/fall + ischemic symptoms/ECG changes", "Acute MI pattern", "When acute troponin change occurs with evidence of myocardial ischemia, <strong>acute myocardial infarction</strong> becomes the key diagnosis."],
+                ["Troponin I ↑ + CK-MB ↑", "Cardiac muscle injury pattern", "Both markers support myocardial injury. <strong>Troponin is the preferred cardiac biomarker</strong>; CK-MB may add context in selected situations."],
+                ["Myoglobin ↑ early", "Early muscle-injury marker", "Myoglobin can rise early but is <strong>not cardiac-specific</strong>, so it cannot diagnose MI by itself."],
+                ["Apo B ↑", "High atherogenic particle burden", "Apo B reflects the number of <strong>atherogenic lipoprotein particles</strong>; higher values indicate higher cardiovascular-risk direction."],
+                ["Apo A-I ↓ + Apo B ↑", "Unfavourable apolipoprotein balance", "Lower HDL-related Apo A-I with higher atherogenic Apo B gives an <strong>unfavourable cardiovascular-risk pattern</strong>."],
+                ["Lp(a) ↑", "Inherited cardiovascular-risk marker", "Raised Lp(a) is a largely <strong>genetically determined risk-enhancing marker</strong>."],
+                ["hs-CRP >3 mg/L while clinically stable", "Higher inflammatory cardiovascular-risk signal", "Persistent hs-CRP above 3 mg/L can indicate a <strong>higher CVD-risk category</strong>; values >10 mg/L should prompt consideration of active inflammation."]
+            ]
+        },
+        {
+            id: "immunology",
+            title: "🛡️ Immunology / Tumor Marker Patterns",
+            patterns: [
+                ["CD4 ↓", "Cellular immunosuppression", "In HIV, a marked reduction indicates <strong>advanced immunosuppression and opportunistic-infection risk</strong>."],
+                ["PSA ↑", "Raised PSA", "Can occur with <strong>BPH, prostatitis, recent instrumentation, or prostate cancer</strong>. It is not diagnostic alone."],
+                ["AFP ↑", "Raised AFP", "Think about <strong>hepatocellular carcinoma or some germ-cell tumors</strong>, but AFP is not diagnostic by itself."],
+                ["CA-125 ↑", "Raised CA-125", "Can occur with <strong>ovarian malignancy and several benign pelvic/peritoneal conditions</strong>. It is not diagnostic alone."],
+                ["CEA ↑", "Raised CEA", "Used mainly for <strong>monitoring colorectal and selected other cancers</strong>; smoking and benign conditions can also elevate it."],
+                ["CA 19-9 ↑", "Raised CA 19-9", "Supports investigation/monitoring of <strong>pancreatic or biliary disease</strong>, but benign cholestasis/pancreatitis can also elevate it."]
+            ]
+        },
+        {
+            id: "microbiology",
+            title: "🧫 Microbiology / Bacteriology Patterns (Files 5 & 6)",
+            patterns: [
+                ["Gram Stain: Purple (cocci/rods)", "Gram Positive", "Suggests <strong>Staphylococcus or Streptococcus</strong> (or other Gram-positive bacteria)."],
+                ["Gram Stain: Pink (cocci/rods)", "Gram Negative", "Suggests <strong>E. coli, Klebsiella, Pseudomonas</strong>, or other Gram-negative bacteria."],
+                ["Catalase Test: Bubbles (Positive)", "Catalase +", "Strongly suggests <strong>Staphylococcus</strong> when differentiating it from Streptococcus, which is catalase negative."],
+                ["Catalase Test: No bubbles (Negative)", "Catalase -", "Suggests <strong>Streptococcus</strong> or Enterococcus species."],
+                ["Coagulase Test: Clumping (Positive)", "Coagulase +", "Strongly supports <strong>Staphylococcus aureus</strong>."],
+                ["Coagulase Test: No clumping (Negative)", "Coagulase -", "Suggests <strong>coagulase-negative staphylococci (CoNS)</strong>; clinical significance depends on specimen and context."],
+                ["Gram Positive + Catalase Positive", "Staphylococcus species", "Likely <strong>Staphylococcus</strong>. If coagulase positive, think S. aureus."],
+                ["Gram Positive + Catalase Negative", "Streptococcus / Enterococcus group", "Likely <strong>Streptococcus</strong> or Enterococcus; use further tests for speciation."],
+                ["Gram Negative + Oxidase Positive", "Pseudomonas / Neisseria-type pattern", "Think <strong>Pseudomonas aeruginosa</strong> or <strong>Neisseria</strong> depending on morphology and clinical context."],
+                ["Gram Negative + Oxidase Negative", "Enterobacterales pattern", "Think <strong>E. coli, Klebsiella, Salmonella, Shigella</strong>, and related Enterobacterales."]
+            ]
+        },
+        {
+            id: "hepatitis",
+            title: "🧬 Hepatitis Serology Patterns (File 3)",
+            patterns: [
+                ["HBsAg +, Anti-HBc IgM +, Anti-HBs -", "Acute Hepatitis B", "Active recent HBV infection. <strong>Anti-HBc IgM supports the acute phase</strong>."],
+                ["HBsAg +, Anti-HBc IgG +, Anti-HBs -", "Chronic Hepatitis B", "Persistent HBV infection is suggested when this pattern remains present for >6 months."],
+                ["HBsAg -, Anti-HBc IgG +, Anti-HBs +", "Resolved Past HBV Infection", "Previous natural infection has resolved, leaving <strong>protective immunity</strong>."],
+                ["HBsAg -, Anti-HBc -, Anti-HBs +", "Immune (Vaccinated)", "Protective immunity from <strong>vaccination</strong>; there is no core antibody because there was no natural infection."],
+                ["HBsAg +, Anti-HBs -", "Active HBV Infection", "Surface antigen positivity means current HBV infection. <strong>Use Anti-HBc IgM/IgG and duration</strong> to distinguish acute from chronic infection."],
+                ["Anti-HCV +", "Hepatitis C Exposure", "Antibody positivity means <strong>past or current HCV exposure</strong>. Confirm active infection with HCV RNA."],
+                ["Anti-HAV IgM +", "Acute Hepatitis A", "Anti-HAV IgM indicates <strong>recent or acute HAV infection</strong>."],
+                ["Anti-HAV IgG +, IgM -", "Past Hepatitis A / Immune", "Anti-HAV IgG indicates <strong>previous infection or vaccination</strong> and immunity."]
+            ]
+        }
+    ];
+
+
+    const beginnerFlowGuides = {
+        anemia: {
+            title: "How do I know which type of anemia it is?",
+            intro: "Do not start by guessing iron deficiency, B12 deficiency, or blood loss. First prove anemia, then classify the red-cell size, then ask whether the marrow is responding.",
+            memory: ["Hb/Hct", "MCV", "Reticulocytes", "RDW + RBC indices", "Likely cause"],
+            steps: [
+                ["Is Hb (usually with Hct) low?", "<strong>Yes → anemia is present.</strong> If Hb is not low, do not label the patient anemic just because MCV or MCH is abnormal."],
+                ["What is the MCV?", "<strong>Low → microcytic.</strong> Normal → normocytic. <strong>High → macrocytic.</strong> This is the easiest first classification of anemia."],
+                ["If MCV is low, what next?", "Look at MCH/MCHC and RDW. <strong>Low MCH/MCHC = hypochromic.</strong> High RDW makes iron deficiency more likely. A relatively preserved/high RBC count with marked microcytosis can point more toward thalassemia trait."],
+                ["If MCV is normal, what next?", "Check reticulocytes. <strong>Reticulocytes ↑ → blood loss or hemolysis.</strong> Reticulocytes low/inappropriately normal → think renal disease, chronic inflammation, marrow disease, or early nutritional deficiency."],
+                ["If MCV is high, what next?", "Again check reticulocytes. <strong>Low reticulocyte response → think B12/folate deficiency, alcohol, liver disease, drugs, or marrow disease.</strong> High reticulocytes can make MCV rise during recovery from blood loss/hemolysis."],
+                ["How do I get the final cause?", "The CBC gives you the <strong>pattern</strong>, not always the final diagnosis. Then use confirmatory tests such as iron studies/ferritin, B12/folate, hemolysis tests, renal function, or hemoglobin studies as appropriate."]
+            ],
+            note: "<strong>Beginner memory:</strong> Anemia → MCV tells the size → reticulocytes tell the marrow response → RDW/RBC indices help narrow the cause."
+        },
+
+        iron: {
+            title: "How do I read iron studies?",
+            intro: "Do not use serum iron alone. Start with ferritin, then compare serum iron, TIBC and transferrin saturation.",
+            memory: ["Ferritin", "Serum iron", "TIBC", "Transferrin saturation", "Pattern"],
+            steps: [
+                ["Is ferritin low?", "<strong>Yes → depleted iron stores / iron deficiency becomes likely.</strong> Ferritin is the strongest routine storage clue, but inflammation can falsely raise it."],
+                ["What is serum iron?", "Low serum iron means little circulating iron, but this happens in both <strong>iron deficiency and chronic inflammation</strong>."],
+                ["What is TIBC?", "<strong>TIBC ↑ pushes toward iron deficiency.</strong> TIBC normal/low pushes more toward inflammation/chronic disease."],
+                ["What is transferrin saturation?", "<strong>TS ↓ means little iron is available on transferrin.</strong> Very low saturation strengthens an iron-deficient/iron-restricted pattern."],
+                ["Put it together.", "<strong>Ferritin ↓ + iron ↓ + TIBC ↑ + TS ↓ = classic iron deficiency.</strong> Iron ↓ + TIBC N/↓ + ferritin N/↑ = chronic inflammation direction."]
+            ],
+            note: "<strong>Beginner memory:</strong> Ferritin = stores. Iron = circulating iron. TIBC = how much transferrin wants iron. TS = how full transferrin is."
+        },
+
+        wbc: {
+            title: "How do I interpret a high or low WBC?",
+            intro: "Never stop at 'WBC high'. Ask which white-cell type is causing the change.",
+            memory: ["Total WBC", "Differential", "Absolute count", "Other cell lines", "Clinical context"],
+            steps: [
+                ["Is the total WBC high or low?", "<strong>High = leukocytosis.</strong> Low = leukopenia. Then move immediately to the differential count."],
+                ["If WBC is high, which cell is high?", "<strong>Neutrophils ↑ → bacterial/inflammatory, stress, steroids.</strong> Lymphocytes ↑ → often viral. Eosinophils ↑ → allergy/asthma, parasites, drugs. Monocytes ↑ → chronic inflammation/recovery. Basophils ↑ → consider myeloproliferative disease."],
+                ["If WBC is low, which cell is low?", "Pay special attention to the <strong>absolute neutrophil count (ANC)</strong>. Neutropenia matters because infection risk increases as the ANC falls."],
+                ["Are several blood-cell lines abnormal?", "If WBC plus platelets and/or Hb are low, think beyond a simple infection: <strong>marrow suppression/failure, drugs, severe systemic disease, infiltration, or hypersplenism</strong> become more important."],
+                ["Do percentages and absolute counts agree?", "Use the <strong>absolute count</strong> when possible. A low lymphocyte percentage, for example, may simply reflect a high neutrophil percentage while the absolute lymphocyte count remains normal."]
+            ],
+            note: "<strong>Beginner memory:</strong> WBC tells you that something changed; the differential tells you what changed."
+        },
+
+        liver: {
+            title: "How do I tell hepatocellular from cholestatic liver patterns?",
+            intro: "Start by asking which group is more abnormal: transaminases (ALT/AST) or cholestatic enzymes (ALP/GGT).",
+            memory: ["ALT/AST", "ALP + GGT", "Bilirubin", "Albumin + PT", "Pattern"],
+            steps: [
+                ["Are ALT/AST the dominant abnormalities?", "<strong>Yes → hepatocellular injury pattern.</strong> Think hepatitis, drug/toxin injury, ischemia, fatty liver disease, and other causes of hepatocyte injury."],
+                ["Is ALP high?", "Check GGT. <strong>ALP ↑ + GGT ↑ supports a hepatobiliary/cholestatic source.</strong> ALP alone can also come from bone."],
+                ["Are ALP/GGT dominant and bilirubin is also high?", "<strong>Think cholestasis or biliary obstruction.</strong> Bilirubin elevation adds evidence that bile handling/flow is affected."],
+                ["What does bilirubin add?", "High bilirubin explains jaundice but does not by itself tell you the cause. Combine it with the enzyme pattern."],
+                ["What about albumin and PT?", "<strong>Albumin ↓ and/or PT prolonged</strong> can indicate impaired synthetic function. These are especially important in severe or chronic liver disease."]
+            ],
+            note: "<strong>Beginner memory:</strong> ALT/AST = liver-cell injury. ALP + GGT = bile-duct/cholestatic direction. Albumin + PT = liver-making ability."
+        },
+
+        renal: {
+            title: "How do I recognise renal impairment?",
+            intro: "Kidney interpretation starts with filtration: creatinine and eGFR should usually move in opposite directions when filtration worsens.",
+            memory: ["Creatinine", "eGFR", "BUN", "Trend", "Protein/albumin clues"],
+            steps: [
+                ["Is creatinine high?", "A raised creatinine can suggest reduced filtration, but interpret it with muscle mass, baseline values, medications, and hydration."],
+                ["What is the eGFR doing?", "<strong>Creatinine ↑ + eGFR ↓ = reduced renal filtration pattern.</strong> This is much more useful than creatinine alone."],
+                ["Is BUN also high?", "<strong>BUN ↑ + creatinine ↑</strong> supports azotemia. Dehydration and catabolic states can also push BUN upward."],
+                ["Is this acute or chronic?", "A single result often cannot tell you. <strong>Compare previous results and the time course.</strong> Persistent reduction suggests chronic disease; a rapid change suggests acute injury."],
+                ["Is albumin low or protein loss suspected?", "Low serum albumin plus renal abnormalities may suggest protein loss, but urine protein/albumin testing is needed to assess this properly."]
+            ],
+            note: "<strong>Beginner memory:</strong> Creatinine goes up as filtration worsens; eGFR goes down. Always check the trend."
+        },
+
+        coag: {
+            title: "How do I differentiate coagulation abnormalities?",
+            intro: "Think of platelets as primary haemostasis and PT/APTT as coagulation pathways. Then use D-dimer when clot breakdown/consumption is suspected.",
+            memory: ["Platelets", "PT", "APTT", "D-dimer", "Combine"],
+            steps: [
+                ["Are platelets low?", "<strong>Platelets ↓ = thrombocytopenia.</strong> Think destruction/consumption, reduced production, drugs, infection, hypersplenism, etc."],
+                ["Is PT prolonged but APTT normal?", "<strong>Isolated PT prolongation → extrinsic pathway direction.</strong> Think warfarin, vitamin K deficiency, factor VII deficiency, or early liver dysfunction."],
+                ["Is APTT prolonged but PT normal?", "<strong>Isolated APTT prolongation → intrinsic pathway direction.</strong> Think heparin, hemophilia/factor deficiency, lupus anticoagulant, etc."],
+                ["Are both PT and APTT prolonged?", "Think a broader problem affecting several factors: <strong>DIC, severe liver dysfunction, severe vitamin K deficiency, major anticoagulant effect, or common-pathway defect.</strong>"],
+                ["Are platelets low + PT/APTT prolonged + D-dimer high?", "That combination is a classic <strong>DIC-like consumptive pattern</strong> in the correct clinical setting."]
+            ],
+            note: "<strong>Beginner memory:</strong> Platelets first → PT → APTT → D-dimer. The combination is more informative than any one result."
+        },
+
+        metabolic: {
+            title: "How do I separate glucose problems from lipid patterns?",
+            intro: "Treat glucose tests and lipid tests as two related but different questions: glucose control and cardiovascular/metabolic risk.",
+            memory: ["Fasting glucose", "HbA1c", "OGTT", "LDL/TG/HDL", "Pattern"],
+            steps: [
+                ["Is fasting glucose high?", "This shows <strong>current fasting hyperglycemia</strong>. One abnormal value must be interpreted using diagnostic thresholds and clinical context."],
+                ["What does HbA1c add?", "<strong>HbA1c ↑ means glucose has been elevated over the preceding weeks to months.</strong> Fasting glucose ↑ + HbA1c ↑ therefore supports persistent rather than isolated hyperglycemia."],
+                ["When does OGTT help?", "OGTT tests how the body handles a glucose load. An abnormal result can uncover impaired glucose tolerance or diabetes when clinically indicated."],
+                ["Now look at lipids separately.", "<strong>LDL ↑ = increased atherogenic cholesterol.</strong> Triglycerides ↑ + HDL ↓ is a common insulin-resistance/metabolic-syndrome-type pattern."],
+                ["What if glucose ↑ + TG ↑ + HDL ↓?", "That cluster strengthens the suspicion of <strong>insulin resistance/metabolic syndrome</strong> when the patient's clinical features also fit."]
+            ],
+            note: "<strong>Beginner memory:</strong> Glucose = now. HbA1c = longer-term. Lipids = cardiovascular/metabolic risk."
+        },
+
+        electrolytes: {
+            title: "How do I start with electrolytes?",
+            intro: "Take one electrolyte at a time. First identify high vs low, then ask about kidney function, fluid status, medications and acid-base clues.",
+            memory: ["Na", "K", "Cl", "HCO3", "Ca / phosphate"],
+            steps: [
+                ["Sodium abnormal?", "<strong>Na mainly reflects water balance.</strong> Low sodium → assess tonicity and volume status. High sodium → think water deficit first."],
+                ["Potassium abnormal?", "<strong>K is the urgent rhythm electrolyte.</strong> Check ECG severity, kidney function, medications and whether the sample is hemolysed."],
+                ["Bicarbonate abnormal?", "<strong>HCO3 ↓ → metabolic-acidosis direction.</strong> HCO3 ↑ → metabolic-alkalosis direction. Confirm with the clinical setting/blood gas when needed."],
+                ["What does chloride add?", "Chloride helps explain <strong>fluid and acid-base patterns</strong>, especially together with sodium and bicarbonate."],
+                ["Calcium/phosphate abnormal?", "Interpret them together with <strong>albumin, PTH, vitamin D and renal function</strong> rather than as isolated values."]
+            ],
+            note: "<strong>Beginner memory:</strong> Na = water balance. K = electrical/cardiac risk. HCO3 = acid-base. Ca/phosphate = bone-mineral + kidney/PTH."
+        },
+
+        inflammation: {
+            title: "How do I use CRP and ESR?",
+            intro: "Both are nonspecific. Use them to recognise inflammation and follow change, not to name a disease by themselves.",
+            memory: ["CRP", "ESR", "How high?", "Time course", "Clinical cause"],
+            steps: [
+                ["Is CRP elevated?", "<strong>CRP rises relatively quickly</strong> in acute inflammation and often falls quickly when the process improves."],
+                ["Is ESR elevated?", "ESR is a <strong>slower, indirect inflammatory marker</strong> and can be influenced by anemia, age, pregnancy and plasma proteins."],
+                ["Are both high?", "That supports a <strong>systemic inflammatory pattern</strong>, but you still need symptoms/exam and disease-specific tests to find the cause."],
+                ["Is hs-CRP only mildly elevated?", "When the patient is clinically stable, hs-CRP can be used for <strong>cardiovascular-risk assessment</strong>."],
+                ["Is CRP >10 mg/L?", "Think <strong>active infection/inflammation first</strong> rather than treating it simply as a cardiovascular-risk score."]
+            ],
+            note: "<strong>Beginner memory:</strong> CRP changes faster. ESR changes slower. Neither tells you the diagnosis alone."
+        },
+
+        cardiac: {
+            title: "How do I interpret cardiac injury markers?",
+            intro: "For suspected myocardial infarction, troponin is the key biomarker. The important idea is not only whether it is high, but whether it changes over time and whether ischemia is present clinically.",
+            memory: ["Troponin", "Serial rise/fall", "Symptoms/ECG", "CK-MB", "Myoglobin"],
+            steps: [
+                ["Is troponin I elevated?", "<strong>Yes → myocardial injury is present.</strong> But myocardial injury is not automatically myocardial infarction; myocarditis, tachyarrhythmia, renal disease and other conditions can also raise troponin."],
+                ["Does troponin rise or fall on serial samples?", "A significant <strong>rise/fall supports acute myocardial injury.</strong> A stable elevation can reflect chronic injury."],
+                ["Is there evidence of myocardial ischemia?", "Acute troponin change plus compatible <strong>ischemic symptoms, ECG changes, imaging, or another ischemic feature</strong> supports acute myocardial infarction."],
+                ["What does CK-MB add?", "CK-MB can rise with cardiac muscle injury, but <strong>troponin is generally preferred because it is more cardiac-specific and sensitive.</strong>"],
+                ["What does myoglobin add?", "Myoglobin can rise very early after muscle damage, but it is <strong>not specific to the heart</strong>, so never diagnose MI from myoglobin alone."]
+            ],
+            note: "<strong>Beginner memory:</strong> Troponin high = injury. Troponin rise/fall = acute injury. Acute injury + ischemia = MI pattern."
+        },
+
+        immunology: {
+            title: "How do I interpret CD4 and tumor markers without overcalling disease?",
+            intro: "These tests do not behave like a CBC pattern. First identify what the marker represents, then use the correct clinical context and confirmatory evaluation.",
+            memory: ["Which marker?", "Why was it ordered?", "Degree/trend", "Clinical context", "Confirm"],
+            steps: [
+                ["Is CD4 low?", "In a person with HIV, a falling CD4 count indicates increasing <strong>cellular immunosuppression</strong> and helps estimate opportunistic-infection risk."],
+                ["Is PSA high?", "Do not jump straight to prostate cancer. PSA can rise with <strong>BPH, prostatitis, recent manipulation/instrumentation, and cancer.</strong>"],
+                ["Is AFP high?", "AFP can be associated with <strong>hepatocellular carcinoma and some germ-cell tumors</strong>, but liver regeneration and other situations can also affect it."],
+                ["Is CA-125 high?", "CA-125 is not ovarian-cancer-specific. It can rise with <strong>benign pelvic/peritoneal conditions</strong> as well as malignancy."],
+                ["What is the next principle?", "Tumor markers usually support <strong>risk assessment, investigation, or monitoring</strong>; they should not be treated as stand-alone diagnostic tests."]
+            ],
+            note: "<strong>Beginner memory:</strong> A tumor marker is a clue, not a diagnosis."
+        },
+
+        microbiology: {
+            title: "How do I identify bacteria step-by-step?",
+            intro: "Start broad with Gram stain and shape. Then use a small number of biochemical tests to narrow the organism group.",
+            memory: ["Gram color", "Shape", "Catalase / oxidase", "Coagulase / further tests", "Organism group"],
+            steps: [
+                ["What color is the Gram stain?", "<strong>Purple = Gram positive.</strong> Pink/red = Gram negative. This is your first major split."],
+                ["What is the shape?", "Cocci vs rods matters. For example, Gram-positive cocci and Gram-negative rods follow very different identification pathways."],
+                ["Gram-positive cocci: catalase positive or negative?", "<strong>Catalase + → Staphylococcus direction.</strong> Catalase − → Streptococcus/Enterococcus direction."],
+                ["If Staphylococcus direction, what does coagulase show?", "<strong>Coagulase + strongly supports S. aureus.</strong> Coagulase − suggests coagulase-negative staphylococci, then further testing is needed."],
+                ["Gram-negative organism: oxidase positive or negative?", "<strong>Oxidase +</strong> can point toward Pseudomonas or Neisseria depending on morphology/context. <strong>Oxidase −</strong> points toward Enterobacterales such as E. coli or Klebsiella."],
+                ["Is that enough for final identification?", "Usually no. Culture characteristics, additional biochemical tests, MALDI-TOF/molecular methods, and the specimen source may be needed for definitive identification."]
+            ],
+            note: "<strong>Beginner memory:</strong> Gram → shape → catalase/oxidase → coagulase/further tests."
+        },
+
+        hepatitis: {
+            title: "How do I read hepatitis serology without memorising random combinations?",
+            intro: "Learn what each marker means first. For hepatitis B: HBsAg means virus is currently present; Anti-HBs means immunity; Anti-HBc tells you there has been natural exposure.",
+            memory: ["HBsAg", "Anti-HBc IgM/IgG", "Anti-HBs", "Combine", "Acute / chronic / immune"],
+            steps: [
+                ["Is HBsAg positive?", "<strong>Yes → current HBV infection is present.</strong> Now decide acute vs chronic using core antibody type and duration."],
+                ["Is Anti-HBc IgM positive?", "<strong>HBsAg + + Anti-HBc IgM + → acute HBV pattern.</strong> IgM supports recent infection."],
+                ["Is Anti-HBc IgG present with persistent HBsAg?", "This supports <strong>chronic HBV infection</strong>, especially when HBsAg persists for more than 6 months."],
+                ["HBsAg negative + Anti-HBc positive + Anti-HBs positive?", "<strong>Resolved natural infection.</strong> Core antibody proves prior natural exposure; surface antibody shows immunity."],
+                ["HBsAg negative + Anti-HBc negative + Anti-HBs positive?", "<strong>Vaccinated immunity.</strong> Vaccination creates surface antibody without core antibody."],
+                ["What about hepatitis C?", "<strong>Anti-HCV + means exposure, not necessarily active infection.</strong> HCV RNA is needed to confirm current infection."],
+                ["What about hepatitis A?", "<strong>Anti-HAV IgM = acute/recent infection.</strong> Anti-HAV IgG with IgM negative = previous infection or vaccination/immunity."]
+            ],
+            note: "<strong>Beginner memory for HBV:</strong> HBsAg = infection now. Anti-HBs = immunity. Anti-HBc = natural exposure. IgM = recent/acute."
+        }
+    };
+
+    function renderBeginnerFlow(categoryId, expanded = false) {
+        const guide = beginnerFlowGuides[categoryId];
+        if (!guide) return "";
+
+        return `
+            <details class="beginner-flow" ${expanded ? "open" : ""}>
+                <summary>
+                    <span class="beginner-flow-summary-icon"><i class="fas fa-route"></i></span>
+                    <span>Beginner flow — ${guide.title}</span>
+                </summary>
+                <div class="beginner-flow-body">
+                    <p class="beginner-flow-intro">${guide.intro}</p>
+
+                    <div class="flow-memory-line">
+                        ${guide.memory.map((item, index) => `
+                            ${index ? '<span class="flow-memory-arrow">→</span>' : ''}
+                            <span class="flow-memory-chip">${item}</span>
+                        `).join("")}
+                    </div>
+
+                    <div class="flow-steps">
+                        ${guide.steps.map(([question, answer], index) => `
+                            <div class="flow-step">
+                                <div class="flow-step-number">${index + 1}</div>
+                                <div>
+                                    <div class="flow-step-question">${question}</div>
+                                    <div class="flow-step-answer">${answer}</div>
+                                </div>
+                            </div>
+                        `).join("")}
+                    </div>
+
+                    <div class="flow-note">${guide.note}</div>
+                </div>
+            </details>
+        `;
+    }
+
+    let activePatternCategory = "all";
+
+    function renderPatternStudyLibrary(category = activePatternCategory) {
+        activePatternCategory = category;
+        const container = document.getElementById("patternStudyContainer");
+        if (!container) return;
+
+        const visibleCategories = category === "all"
+            ? patternStudyCategories
+            : patternStudyCategories.filter(group => group.id === category);
+
+        const total = visibleCategories.reduce((sum, group) => sum + group.patterns.length, 0);
+        const badge = document.getElementById("patternCountBadge");
+        if (badge) badge.textContent = `${total} pattern${total === 1 ? "" : "s"}`;
+
+        container.innerHTML = visibleCategories.map(group => `
+            <section class="pattern-category-section">
+                <div class="pattern-category-heading">
+                    <h4>${group.title}</h4>
+                    <span>${group.patterns.length} patterns</span>
+                </div>
+
+                ${renderBeginnerFlow(group.id, category !== "all")}
+
+                <div class="pattern-column-labels">
+                    <div>Findings</div>
+                    <div>Pattern</div>
+                    <div>What it usually suggests</div>
+                </div>
+
+                <div class="pattern-study-grid">
+                    ${group.patterns.map(([findings, pattern, explanation]) => `
+                        <div class="pattern-study-card">
+                            <div class="pattern-findings">${findings}</div>
+                            <div class="pattern-name-wrap"><span class="pattern-name">${pattern}</span></div>
+                            <div class="pattern-explainer">${explanation}</div>
+                        </div>
+                    `).join("")}
+                </div>
+            </section>
+        `).join("");
+    }
+
+    function setupPatternFilters() {
+        document.querySelectorAll(".pattern-filter").forEach(button => {
+            button.addEventListener("click", () => {
+                document.querySelectorAll(".pattern-filter").forEach(btn => btn.classList.remove("active"));
+                button.classList.add("active");
+                renderPatternStudyLibrary(button.dataset.patternCat);
+            });
+        });
+    }
+
+    // ============================================================
+    // 3. REAL-LIFE NUMERIC CLINICAL CASE SIMULATOR
+    // ============================================================
+    const realClinicalCases = [
+        {
+            id: "uploaded-cbc",
+            title: "CBC Case 01 — Neutrophilic Leukocytosis",
+            category: "Hematology / CBC",
+            difficulty: "Core",
+            source: "Adapted from the CBC report uploaded in this chat.",
+            stem: "A complete blood count is available. No additional clinical history is provided. Interpret the dominant laboratory pattern.",
+            labs: [
+                { name: "WBC", result: 12.10, unit: "×10⁹/L", min: 4.00, max: 10.00 },
+                { name: "Neutrophils %", result: 87.1, unit: "%", min: 50.0, max: 70.0 },
+                { name: "Lymphocytes %", result: 9.1, unit: "%", min: 20.0, max: 40.0 },
+                { name: "Monocytes %", result: 3.0, unit: "%", min: 3.0, max: 12.0 },
+                { name: "Eosinophils %", result: 0.3, unit: "%", min: 0.5, max: 5.0 },
+                { name: "Basophils %", result: 0.1, unit: "%", min: 0.0, max: 1.0 },
+                { name: "Absolute neutrophils", result: 10.59, unit: "×10⁹/L", min: 2.00, max: 7.00 },
+                { name: "Absolute lymphocytes", result: 1.10, unit: "×10⁹/L", min: 0.80, max: 4.00 },
+                { name: "Absolute monocytes", result: 0.37, unit: "×10⁹/L", min: 0.12, max: 1.20 },
+                { name: "RBC", result: 5.45, unit: "×10¹²/L", min: 3.50, max: 5.50 },
+                { name: "Hemoglobin", result: 14.4, unit: "g/dL", min: 11.0, max: 16.0 },
+                { name: "Hematocrit", result: 45.1, unit: "%", min: 37.0, max: 54.0 },
+                { name: "MCV", result: 82.7, unit: "fL", min: 80.0, max: 100.0 },
+                { name: "MCH", result: 26.4, unit: "pg", min: 27.0, max: 34.0 },
+                { name: "MCHC", result: 31.9, unit: "g/dL", min: 32.0, max: 36.0 },
+                { name: "Platelets", result: 194, unit: "×10⁹/L", min: 150, max: 450 }
+            ],
+            options: [
+                "Acute bacterial / inflammatory pattern with neutrophilic leukocytosis",
+                "Typical viral infection with lymphocytosis",
+                "Severe iron-deficiency anemia",
+                "Isolated thrombocytopenia"
+            ],
+            correct: 0,
+            explanation: "The dominant pattern is leukocytosis with marked neutrophilia. That pattern commonly accompanies an acute bacterial or inflammatory process. Hemoglobin and platelet count are within the supplied reference ranges. MCH and MCHC are mildly reduced, which may suggest hypochromia, but they do not explain the main abnormal pattern.",
+            points: [
+                "WBC is above the report's normal range.",
+                "Both neutrophil percentage and absolute neutrophil count are high.",
+                "Lymphocyte percentage is low, but the absolute lymphocyte count remains within range.",
+                "Hemoglobin and platelets are not reduced."
+            ]
+        },
+        {
+            id: "iron-deficiency",
+            title: "CBC Case 02 — Microcytic Anemia",
+            category: "Hematology / CBC",
+            difficulty: "Core",
+            stem: "A patient reports fatigue, exertional dyspnoea, and chronic blood loss. Interpret the red-cell pattern.",
+            labs: [
+                { name: "Hemoglobin", result: 8.7, unit: "g/dL", min: 11.0, max: 16.0 },
+                { name: "Hematocrit", result: 29.0, unit: "%", min: 37.0, max: 47.0 },
+                { name: "RBC", result: 3.8, unit: "×10¹²/L", min: 3.5, max: 5.0 },
+                { name: "MCV", result: 68, unit: "fL", min: 80, max: 100 },
+                { name: "MCH", result: 21, unit: "pg", min: 27, max: 32 },
+                { name: "MCHC", result: 29, unit: "g/dL", min: 30, max: 36 },
+                { name: "RDW-CV", result: 18.4, unit: "%", min: 11.5, max: 14.5 },
+                { name: "Platelets", result: 468, unit: "×10⁹/L", min: 150, max: 450 }
+            ],
+            options: [
+                "Iron-deficiency anemia / microcytic hypochromic anemia",
+                "Macrocytic anemia due to B12 deficiency",
+                "Acute bacterial infection",
+                "Normal CBC"
+            ],
+            correct: 0,
+            explanation: "Low hemoglobin with low MCV, MCH, and MCHC creates a microcytic hypochromic pattern. The raised RDW supports variable red-cell size, which is common in iron deficiency. Reactive thrombocytosis may also occur.",
+            points: [
+                "Hemoglobin and hematocrit are low.",
+                "MCV is markedly reduced: microcytosis.",
+                "MCH/MCHC are reduced: hypochromia.",
+                "RDW is raised, supporting anisocytosis."
+            ]
+        },
+        {
+            id: "macrocytic",
+            title: "CBC Case 03 — Macrocytic Anemia",
+            category: "Hematology / CBC",
+            difficulty: "Core",
+            stem: "A patient has fatigue, glossitis, and distal paraesthesia. What laboratory pattern is present?",
+            labs: [
+                { name: "Hemoglobin", result: 9.4, unit: "g/dL", min: 11.0, max: 16.0 },
+                { name: "Hematocrit", result: 30.2, unit: "%", min: 37.0, max: 47.0 },
+                { name: "RBC", result: 2.9, unit: "×10¹²/L", min: 3.5, max: 5.0 },
+                { name: "MCV", result: 112, unit: "fL", min: 80, max: 100 },
+                { name: "MCH", result: 34.8, unit: "pg", min: 27, max: 32 },
+                { name: "MCHC", result: 33.2, unit: "g/dL", min: 30, max: 36 },
+                { name: "Reticulocytes", result: 0.3, unit: "%", min: 0.5, max: 1.5 }
+            ],
+            options: [
+                "Macrocytic anemia, compatible with B12/folate deficiency",
+                "Iron-deficiency anemia",
+                "Polycythemia",
+                "Acute bacterial infection"
+            ],
+            correct: 0,
+            explanation: "The patient is anemic and the MCV is high. That is a macrocytic anemia pattern. Neurological symptoms make vitamin B12 deficiency especially important clinically, although the lab pattern alone does not prove the cause.",
+            points: [
+                "Hemoglobin is low.",
+                "MCV is >100 fL: macrocytosis.",
+                "Reticulocytes are not increased, arguing against a brisk regenerative response."
+            ]
+        },
+        {
+            id: "bacterial",
+            title: "CBC Case 04 — Acute Bacterial Infection",
+            category: "Hematology / WBC",
+            difficulty: "Core",
+            stem: "A patient presents with high fever, productive cough, and focal chest findings.",
+            labs: [
+                { name: "WBC", result: 17.8, unit: "×10⁹/L", min: 4.0, max: 10.0 },
+                { name: "Absolute neutrophils", result: 14.6, unit: "×10⁹/L", min: 2.0, max: 7.0 },
+                { name: "Absolute lymphocytes", result: 1.6, unit: "×10⁹/L", min: 1.0, max: 4.0 },
+                { name: "Platelets", result: 315, unit: "×10⁹/L", min: 150, max: 450 }
+            ],
+            options: [
+                "Acute bacterial infection / neutrophilic inflammatory response",
+                "Advanced HIV immunosuppression",
+                "Aplastic anemia",
+                "Isolated iron deficiency"
+            ],
+            correct: 0,
+            explanation: "Marked leukocytosis with absolute neutrophilia is a classic acute bacterial/inflammatory pattern, particularly when paired with a compatible clinical presentation.",
+            points: [
+                "WBC is substantially increased.",
+                "Absolute neutrophils are increased.",
+                "Platelets are preserved."
+            ]
+        },
+        {
+            id: "viral",
+            title: "CBC Case 05 — Viral Pattern",
+            category: "Hematology / WBC",
+            difficulty: "Core",
+            stem: "A patient has fever, myalgia, sore throat, and a self-limited viral syndrome.",
+            labs: [
+                { name: "WBC", result: 3.2, unit: "×10⁹/L", min: 4.0, max: 10.0 },
+                { name: "Absolute neutrophils", result: 1.4, unit: "×10⁹/L", min: 2.0, max: 7.0 },
+                { name: "Absolute lymphocytes", result: 1.5, unit: "×10⁹/L", min: 1.0, max: 4.0 },
+                { name: "Platelets", result: 172, unit: "×10⁹/L", min: 150, max: 450 }
+            ],
+            options: [
+                "Viral illness with leukopenia/neutropenia",
+                "Acute bacterial infection",
+                "Polycythemia",
+                "Obstructive liver disease"
+            ],
+            correct: 0,
+            explanation: "The combination of leukopenia and neutropenia can occur with viral illness. The clinical context strengthens that interpretation.",
+            points: [
+                "Total WBC is low.",
+                "Absolute neutrophils are low.",
+                "Platelet count remains within range."
+            ]
+        },
+        {
+            id: "dic",
+            title: "Coagulation Case 01 — DIC-like Pattern",
+            category: "Coagulation",
+            difficulty: "Intermediate",
+            stem: "A critically ill patient develops bleeding from venepuncture sites, bruising, and systemic deterioration.",
+            labs: [
+                { name: "Platelets", result: 42, unit: "×10⁹/L", min: 150, max: 450 },
+                { name: "PT", result: 19.2, unit: "s", min: 11, max: 13 },
+                { name: "APTT", result: 58, unit: "s", min: 32, max: 43 },
+                { name: "D-dimer", result: 7.6, unit: "mg/L", min: 0, max: 0.5 }
+            ],
+            options: [
+                "Disseminated intravascular coagulation (DIC)-like pattern",
+                "Isolated hemophilia",
+                "Normal coagulation",
+                "Iron-deficiency anemia"
+            ],
+            correct: 0,
+            explanation: "Thrombocytopenia, prolonged PT and APTT, and a markedly elevated D-dimer together form a consumptive coagulopathy pattern highly suggestive of DIC in the appropriate clinical setting.",
+            points: [
+                "Platelets are markedly reduced.",
+                "Both PT and APTT are prolonged.",
+                "D-dimer is markedly increased."
+            ]
+        },
+        {
+            id: "hepatocellular",
+            title: "Liver Case 01 — Hepatocellular Injury",
+            category: "Liver",
+            difficulty: "Core",
+            stem: "A patient presents with malaise, nausea, right-upper-quadrant discomfort, and jaundice.",
+            labs: [
+                { name: "ALT", result: 428, unit: "U/L", min: 0, max: 41 },
+                { name: "AST", result: 356, unit: "U/L", min: 8, max: 40 },
+                { name: "ALP", result: 132, unit: "U/L", min: 44, max: 147 },
+                { name: "GGT", result: 62, unit: "U/L", min: 10, max: 71 },
+                { name: "Total bilirubin", result: 3.4, unit: "mg/dL", min: 0, max: 1.2 },
+                { name: "Albumin", result: 4.1, unit: "g/dL", min: 3.4, max: 5.4 }
+            ],
+            options: [
+                "Hepatocellular injury pattern",
+                "Predominantly cholestatic obstruction",
+                "Nephrotic syndrome",
+                "Normal liver profile"
+            ],
+            correct: 0,
+            explanation: "ALT and AST are disproportionately elevated compared with ALP and GGT, creating a hepatocellular pattern. Bilirubin is also raised.",
+            points: [
+                "Transaminases are markedly elevated.",
+                "ALP is not disproportionately elevated.",
+                "Bilirubin is high."
+            ]
+        },
+        {
+            id: "cholestasis",
+            title: "Liver Case 02 — Cholestatic Pattern",
+            category: "Liver",
+            difficulty: "Core",
+            stem: "A patient presents with jaundice, dark urine, pale stools, and intense pruritus.",
+            labs: [
+                { name: "ALT", result: 82, unit: "U/L", min: 0, max: 41 },
+                { name: "AST", result: 68, unit: "U/L", min: 8, max: 40 },
+                { name: "ALP", result: 525, unit: "U/L", min: 44, max: 147 },
+                { name: "GGT", result: 410, unit: "U/L", min: 10, max: 71 },
+                { name: "Total bilirubin", result: 6.1, unit: "mg/dL", min: 0, max: 1.2 },
+                { name: "Albumin", result: 3.8, unit: "g/dL", min: 3.4, max: 5.4 }
+            ],
+            options: [
+                "Cholestatic / obstructive hepatobiliary pattern",
+                "Pure hemolytic anemia",
+                "Acute bacterial leukocytosis",
+                "Normal liver profile"
+            ],
+            correct: 0,
+            explanation: "ALP and GGT are disproportionately high, with elevated bilirubin. That is a classic cholestatic/hepatobiliary pattern.",
+            points: [
+                "ALP is markedly elevated.",
+                "GGT is markedly elevated, supporting hepatobiliary origin.",
+                "Bilirubin is high."
+            ]
+        },
+        {
+            id: "ckd",
+            title: "Renal Case 01 — Reduced Renal Filtration",
+            category: "Renal",
+            difficulty: "Core",
+            stem: "A patient with long-standing hypertension and diabetes is being reviewed for progressive renal impairment.",
+            labs: [
+                { name: "Creatinine", result: 3.2, unit: "mg/dL", min: 0.7, max: 1.3 },
+                { name: "BUN", result: 51, unit: "mg/dL", min: 7, max: 20 },
+                { name: "eGFR", result: 23, unit: "mL/min", min: 90, max: 120 }
+            ],
+            options: [
+                "Significant reduction in renal filtration / CKD pattern",
+                "Normal renal function",
+                "Isolated liver dysfunction",
+                "Acute bacterial infection"
+            ],
+            correct: 0,
+            explanation: "High creatinine and BUN with a markedly reduced eGFR indicate impaired renal filtration. Chronicity requires clinical history and prior measurements, but the laboratory pattern is clearly abnormal.",
+            points: [
+                "Creatinine is increased.",
+                "BUN is increased.",
+                "eGFR is markedly reduced."
+            ]
+        },
+        {
+            id: "diabetes",
+            title: "Metabolic Case 01 — Poor Glycaemic Control",
+            category: "Diabetes",
+            difficulty: "Core",
+            stem: "A patient reports polyuria, polydipsia, fatigue, and inconsistent adherence to diabetes treatment.",
+            labs: [
+                { name: "Fasting glucose", result: 9.6, unit: "mmol/L", min: 3.6, max: 6.9 },
+                { name: "HbA1c", result: 9.3, unit: "%", min: 4.0, max: 7.0 },
+                { name: "2-hour OGTT", result: 13.8, unit: "mmol/L", min: 0, max: 7.8 }
+            ],
+            options: [
+                "Persistent hyperglycaemia / poorly controlled diabetes",
+                "Hypoglycaemia",
+                "Normal glucose regulation",
+                "Isolated renal impairment"
+            ],
+            correct: 0,
+            explanation: "Fasting glucose, HbA1c, and the 2-hour glucose are all elevated. Together they show persistent hyperglycaemia and poor glycaemic control.",
+            points: [
+                "Fasting glucose is above range.",
+                "HbA1c is high, reflecting sustained hyperglycaemia.",
+                "2-hour OGTT value is markedly elevated."
+            ]
+        },
+        {
+            id: "dyslipidemia",
+            title: "Lipid Case 01 — Atherogenic Dyslipidaemia",
+            category: "Lipids",
+            difficulty: "Core",
+            stem: "An overweight patient with hypertension is undergoing cardiovascular risk assessment.",
+            labs: [
+                { name: "Total cholesterol", result: 258, unit: "mg/dL", min: 0, max: 200 },
+                { name: "LDL", result: 171, unit: "mg/dL", min: 0, max: 130 },
+                { name: "HDL", result: 34, unit: "mg/dL", min: 40, max: 100 },
+                { name: "Triglycerides", result: 238, unit: "mg/dL", min: 0, max: 150 }
+            ],
+            options: [
+                "Atherogenic dyslipidaemia / metabolic-risk pattern",
+                "Protective lipid profile",
+                "Normal lipid panel",
+                "Acute hemolysis"
+            ],
+            correct: 0,
+            explanation: "Total cholesterol, LDL, and triglycerides are elevated while HDL is low. This is an adverse atherogenic lipid profile associated with increased cardiovascular risk.",
+            points: [
+                "LDL is high.",
+                "Triglycerides are high.",
+                "HDL is low rather than protective."
+            ]
+        },
+        {
+            id: "advanced-hiv",
+            title: "Immunology Case 01 — Severe CD4 Reduction",
+            category: "Immunology",
+            difficulty: "Core",
+            stem: "A patient with chronic HIV infection has recurrent opportunistic infections and weight loss.",
+            labs: [
+                { name: "CD4+ T-cell count", result: 145, unit: "cells/µL", min: 400, max: 1600 }
+            ],
+            options: [
+                "Severe cellular immunosuppression; CD4 is below the AIDS-defining threshold",
+                "Normal immune function",
+                "Bacterial neutrophilia",
+                "Polycythemia"
+            ],
+            correct: 0,
+            explanation: "A CD4 count below 200 cells/µL represents severe cellular immunosuppression and meets the immunologic threshold used for AIDS classification in a patient with HIV.",
+            points: [
+                "CD4 count is far below the normal reference range.",
+                "The value is below 200 cells/µL."
+            ]
+        }
+    ];
+
+    let currentRealCaseIndex = 0;
+    let lastRealCaseIndex = -1;
+
+    function getLabFlag(lab) {
+        if (lab.result < lab.min) return 'low';
+        if (lab.result > lab.max) return 'high';
+        return 'normal';
+    }
+
+    function formatLabNumber(value) {
+        if (Number.isInteger(value)) return value.toString();
+        return String(value);
+    }
+
+    function populateRealCaseDropdown() {
+        const select = document.getElementById('realCaseSelect');
+        if (!select) return;
+
+        select.innerHTML = realClinicalCases.map((c, i) =>
+            `<option value="${i}">${i + 1}. ${c.title}</option>`
+        ).join('');
+        select.value = currentRealCaseIndex;
+    }
+
+    function renderRealCase(index = currentRealCaseIndex) {
+        currentRealCaseIndex = ((index % realClinicalCases.length) + realClinicalCases.length) % realClinicalCases.length;
+        const c = realClinicalCases[currentRealCaseIndex];
+
+        const select = document.getElementById('realCaseSelect');
+        if (select) select.value = currentRealCaseIndex;
+
+        document.getElementById('realCaseCounter').textContent =
+            `Case ${currentRealCaseIndex + 1} / ${realClinicalCases.length}`;
+        document.getElementById('realCaseCategory').textContent = c.category;
+        document.getElementById('realCaseDifficulty').textContent = c.difficulty;
+
+        document.getElementById('realCaseStem').innerHTML = `
+            <div class="stem-title">${c.title}</div>
+            <p class="stem-text">${c.stem}</p>
+            ${c.source ? `<div class="source-note"><i class="fas fa-camera me-1"></i>${c.source}</div>` : ''}
+        `;
+
+        document.getElementById('realCaseLabBody').innerHTML = c.labs.map(lab => {
+            const flag = getLabFlag(lab);
+            const flagText = flag === 'high' ? 'H · High' : flag === 'low' ? 'L · Low' : 'Normal';
+            return `
+                <tr class="row-${flag}">
+                    <td class="lab-name">${lab.name}</td>
+                    <td class="lab-result">${formatLabNumber(lab.result)}</td>
+                    <td class="lab-unit">${lab.unit}</td>
+                    <td class="lab-range"><span class="normal-range-label">Normal:</span> ${lab.min} - ${lab.max}</td>
+                    <td><span class="lab-flag ${flag}">${flagText}</span></td>
+                </tr>
+            `;
+        }).join('');
+
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        document.getElementById('realCaseOptions').innerHTML = c.options.map((option, i) => `
+            <label class="interpret-option">
+                <input type="radio" name="realCaseAnswer" value="${i}">
+                <span class="interpret-option-card">
+                    <span class="option-letter">${letters[i]}</span>
+                    <span class="option-text">${option}</span>
+                </span>
+            </label>
+        `).join('');
+
+        const feedback = document.getElementById('realCaseFeedback');
+        feedback.style.display = 'none';
+        feedback.innerHTML = '';
+    }
+
+    function selectRealCaseFromDropdown() {
+        const value = parseInt(document.getElementById('realCaseSelect').value);
+        if (!Number.isNaN(value)) renderRealCase(value);
+    }
+
+    function submitRealCaseAnswer() {
+        const selected = document.querySelector('input[name="realCaseAnswer"]:checked');
+        const feedback = document.getElementById('realCaseFeedback');
+        const c = realClinicalCases[currentRealCaseIndex];
+
+        if (!selected) {
+            feedback.style.display = 'block';
+            feedback.innerHTML = `
+                <div class="case-feedback incorrect">
+                    <h5><i class="fas fa-circle-exclamation me-2"></i>Select an interpretation first</h5>
+                    <p class="mb-0 text-muted">Choose the single best answer based on the laboratory pattern.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const selectedIndex = parseInt(selected.value);
+        const correct = selectedIndex === c.correct;
+
+        feedback.style.display = 'block';
+        feedback.innerHTML = `
+            <div class="case-feedback ${correct ? 'correct' : 'incorrect'}">
+                <h5>
+                    <i class="fas ${correct ? 'fa-circle-check' : 'fa-circle-xmark'} me-2"
+                       style="color:var(${correct ? '--accent' : '--danger'})"></i>
+                    ${correct ? 'Correct interpretation' : 'Not the best interpretation'}
+                </h5>
+                ${!correct ? `<p><strong>Best answer:</strong> ${c.options[c.correct]}</p>` : ''}
+                <p class="mb-1">${c.explanation}</p>
+                <ul class="reasoning-list">
+                    ${c.points.map(p => `<li>${p}</li>`).join('')}
+                </ul>
+                <div class="source-note mt-3">
+                    Educational simulator: interpret laboratory results together with the patient's history,
+                    examination, trends, and local laboratory reference ranges.
+                </div>
+            </div>
+        `;
+        feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function loadNextRealCase() {
+        renderRealCase(currentRealCaseIndex + 1);
+    }
+
+    function loadRandomRealCase() {
+        if (realClinicalCases.length <= 1) return renderRealCase(0);
+
+        let next;
+        do {
+            next = Math.floor(Math.random() * realClinicalCases.length);
+        } while (next === currentRealCaseIndex);
+
+        lastRealCaseIndex = currentRealCaseIndex;
+        renderRealCase(next);
+    }
+
+
+    // ============================================================
+    // 5. NAVIGATION & DARK MODE
+    // ============================================================
+    function switchTab(tabId) {
+        document.querySelectorAll('#mainTabs .nav-link').forEach(l => l.classList.remove('active'));
+        document.querySelector(`#mainTabs .nav-link[data-tab="${tabId}"]`)?.classList.add('active');
+
+        document.getElementById('tab-library').style.display = tabId === 'library' ? 'block' : 'none';
+        document.getElementById('tab-patterns').style.display = tabId === 'patterns' ? 'block' : 'none';
+        document.getElementById('tab-analyzer').style.display = tabId === 'analyzer' ? 'block' : 'none';
+
+        if (tabId === 'patterns') renderPatternStudyLibrary(activePatternCategory);
+        if (tabId === 'analyzer') renderRealCase(currentRealCaseIndex);
+        currentTab = tabId;
+    }
+
+    function toggleDark() {
+        const html = document.documentElement;
+        const current = html.getAttribute('data-bs-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-bs-theme', next);
+        localStorage.setItem('labHubTheme', next);
+        document.getElementById('themeIcon').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+
+
+    function populateLibraryFilters() {
+        const categoryFilter = document.getElementById('libraryCategoryFilter');
+        const unitFilter = document.getElementById('libraryUnitFilter');
+
+        const categories = [...new Set(labData.map(item => item.category))].sort();
+        const units = [...new Set(labData.map(item => getDisplayedLab(item).unit))].sort();
+
+        categoryFilter.innerHTML =
+            '<option value="all">All categories</option>' +
+            categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+
+        unitFilter.innerHTML =
+            '<option value="all">All units</option>' +
+            units.map(unit => `<option value="${unit}">${unit}</option>`).join('');
+
+        categoryFilter.value = currentCategory;
+        unitFilter.value = currentUnit;
+
+        updateSubcategoryOptions();
+    }
+
+    function updateSubcategoryOptions() {
+        const subFilter = document.getElementById('librarySubFilter');
+        if (!subFilter) return;
+
+        const source = currentCategory === 'all'
+            ? labData
+            : labData.filter(item => item.category === currentCategory);
+
+        const subcategories = [...new Set(source.map(item => item.sub))].sort();
+
+        subFilter.innerHTML =
+            '<option value="all">All subcategories</option>' +
+            subcategories.map(sub => `<option value="${sub}">${sub}</option>`).join('');
+
+        if (!subcategories.includes(currentSubcategory)) {
+            currentSubcategory = 'all';
+        }
+        subFilter.value = currentSubcategory;
+    }
+
+    function syncLibraryFilters() {
+        renderLibrary(
+            document.getElementById('searchInput').value,
+            currentCategory,
+            currentSubcategory,
+            currentUnit
+        );
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedTheme = localStorage.getItem('labHubTheme') || 'light';
+        libraryUnitSystem = localStorage.getItem('labHubUnitSystem') || 'international';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        document.getElementById('themeIcon').className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+
+        const unitSystemSelect = document.getElementById('libraryUnitSystem');
+        if (unitSystemSelect) {
+            unitSystemSelect.value = libraryUnitSystem;
+        }
+
+        document.querySelectorAll('#mainTabs .nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchTab(link.dataset.tab);
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', () => {
+            syncLibraryFilters();
+        });
+
+        const catContainer = document.createElement('div');
+        catContainer.id = 'categoryTabs';
+        catContainer.className = 'nav nav-pills justify-content-center mb-3';
+        catContainer.innerHTML = `
+            <a class="nav-link active" data-cat="all" href="#"><i class="fas fa-layer-group me-1"></i>All</a>
+            <a class="nav-link" data-cat="Hematology" href="#">🩸 Hematology</a>
+            <a class="nav-link" data-cat="Chemistry" href="#">🧪 Chemistry</a>
+            <a class="nav-link" data-cat="Immunology" href="#">🛡️ Immunology</a>
+        `;
+        document.getElementById('tab-library').prepend(catContainer);
+
+        catContainer.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                catContainer.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                currentCategory = link.dataset.cat;
+                const categoryFilter = document.getElementById('libraryCategoryFilter');
+                if (categoryFilter) categoryFilter.value = currentCategory;
+                updateSubcategoryOptions();
+                syncLibraryFilters();
+            });
+        });
+
+        setupPatternFilters();
+        renderPatternStudyLibrary('all');
+
+        populateRealCaseDropdown();
+
+        populateLibraryFilters();
+
+        document.getElementById('libraryUnitSystem').addEventListener('change', (e) => {
+            changeLibraryUnitSystem(e.target.value);
+        });
+
+        document.getElementById('libraryCategoryFilter').addEventListener('change', (e) => {
+            currentCategory = e.target.value;
+            document.querySelectorAll('#categoryTabs .nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector(`#categoryTabs .nav-link[data-cat="${currentCategory}"]`)?.classList.add('active');
+            updateSubcategoryOptions();
+            syncLibraryFilters();
+        });
+
+        document.getElementById('librarySubFilter').addEventListener('change', (e) => {
+            currentSubcategory = e.target.value;
+            syncLibraryFilters();
+        });
+
+        document.getElementById('libraryUnitFilter').addEventListener('change', (e) => {
+            currentUnit = e.target.value;
+            syncLibraryFilters();
+        });
+
+        renderLibrary('', 'all', 'all', 'all');
+        switchTab('library');
+    });
+</script>
+
+</body>
+</html>
